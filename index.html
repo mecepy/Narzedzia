@@ -9,8 +9,177 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+
+  <!-- Krytyczne style strażnika skryptów (działają nawet bez JS i bez style.css) -->
+  <style>
+    html.mecepy-guard-lock,
+    body.mecepy-guard-lock {
+      overflow: hidden !important;
+    }
+    .mecepy-guard-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(4, 5, 9, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #f3f4f6;
+    }
+    .mecepy-noscript-backdrop {
+      z-index: 9999;
+      background: #07080c;
+    }
+    .mecepy-guard-box {
+      width: 100%;
+      max-width: 500px;
+      background: #0f1117;
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .mecepy-guard-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.36);
+      color: #fca5a5;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .mecepy-guard-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f3f4f6;
+    }
+    .mecepy-guard-text {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #a1a7b5;
+    }
+    .mecepy-guard-text strong {
+      color: #f3f4f6;
+      font-weight: 600;
+    }
+    .mecepy-guard-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(6, 7, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mecepy-guard-file {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: #fecaca;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.73rem;
+    }
+    .mecepy-guard-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 9px;
+      padding-top: 4px;
+    }
+    .mecepy-guard-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+    .mecepy-guard-btn:active {
+      transform: scale(0.98);
+    }
+    .mecepy-guard-primary {
+      background: #f3f4f6;
+      border: 1px solid #f3f4f6;
+      color: #07080c;
+      font-weight: 700;
+    }
+    .mecepy-guard-primary:hover {
+      background: #ffffff;
+    }
+    .mecepy-guard-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #a1a7b5;
+    }
+    .mecepy-guard-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f3f4f6;
+    }
+    @media (max-width: 480px) {
+      .mecepy-guard-box {
+        padding: 18px;
+      }
+      .mecepy-guard-actions {
+        grid-template-columns: 1fr;
+      }
+      .mecepy-guard-primary {
+        order: -1;
+      }
+    }
+  </style>
+
+  <script>
+    window.__MECEPY_BLOCKED_SCRIPTS__ = [];
+    window.__mecepyScriptErr = function (file) {
+      if (window.__MECEPY_BLOCKED_SCRIPTS__.indexOf(file) === -1) {
+        window.__MECEPY_BLOCKED_SCRIPTS__.push(file);
+      }
+    };
+  </script>
 </head>
 <body>
+  <!-- WARSTWA 1: Pełna blokada strony przy wyłączonym JavaScript / NoScript -->
+  <noscript>
+    <div class="mecepy-guard-backdrop mecepy-noscript-backdrop" role="alertdialog" aria-modal="true">
+      <div class="mecepy-guard-box">
+        <span class="mecepy-guard-badge">Blokada skryptów wykryta</span>
+        <h2 class="mecepy-guard-title">Włącz JavaScript, aby korzystać z Narzędzi MECEPY</h2>
+        <p class="mecepy-guard-text">
+          Twoja przeglądarka lub wtyczka całkowicie blokuje działanie skryptów. Ta strona <strong>nie zawiera reklam</strong>, ale wszystkie narzędzia (losowanie, drużyny, tablica wyników, podział rachunku, generator haseł, motywy, licencja i regulamin) działają lokalnie na skryptach.
+        </p>
+        <p class="mecepy-guard-text">
+          Wyłącz bloker skryptów (lub dodaj <strong>mecepy.github.io</strong> do wyjątków), a następnie odśwież stronę.
+        </p>
+        <div class="mecepy-guard-actions">
+          <a href="https://www.google.com" class="mecepy-guard-btn mecepy-guard-secondary">Wyjdź ze strony</a>
+          <a href="" class="mecepy-guard-btn mecepy-guard-primary">Wyłączyłem bloker — odśwież</a>
+        </div>
+      </div>
+    </div>
+  </noscript>
+
   <canvas id="spaceCanvas" aria-hidden="true"></canvas>
 
   <div class="utility-bar">
@@ -721,10 +890,139 @@
     </div>
   </footer>
 
-  <script src="playlisty-config.js" defer></script>
-  <script src="core.js" defer></script>
-  <script src="narzedzia-imprezowe.js" defer></script>
-  <script src="narzedzia-dodatkowe.js" defer></script>
-  <script src="/motywy.js" defer></script>
+  <script src="playlisty-config.js" defer onerror="window.__mecepyScriptErr('playlisty-config.js')"></script>
+  <script src="core.js" defer onerror="window.__mecepyScriptErr('core.js')"></script>
+  <script src="narzedzia-imprezowe.js" defer onerror="window.__mecepyScriptErr('narzedzia-imprezowe.js')"></script>
+  <script src="narzedzia-dodatkowe.js" defer onerror="window.__mecepyScriptErr('narzedzia-dodatkowe.js')"></script>
+  <script src="/motywy.js" defer onerror="window.__mecepyScriptErr('motywy.js')"></script>
+  <script src="/licencja.js?v=2" defer onerror="window.__mecepyScriptErr('licencja.js')"></script>
+  <script src="/regulamin.js?v=2" defer onerror="window.__mecepyScriptErr('regulamin.js')"></script>
+
+  <!-- WARSTWA 2: Strażnik częściowego blokowania lokalnych skryptów i localStorage -->
+  <script>
+    (function () {
+      'use strict';
+
+      var TERMS_STORAGE_KEY = 'mecepy_terms_accepted_v1';
+      var DECLINE_URL = 'https://www.google.com';
+
+      function resetTermsAcceptance() {
+        try {
+          window.localStorage.removeItem(TERMS_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      function canUseLocalStorage() {
+        try {
+          var key = '__mecepy_tools_guard_test__';
+          window.localStorage.setItem(key, '1');
+          var ok = window.localStorage.getItem(key) === '1';
+          window.localStorage.removeItem(key);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getLang() {
+        var activeBtn = document.querySelector('.lang-btn.active[data-lang]');
+        if (activeBtn && activeBtn.dataset.lang) {
+          return activeBtn.dataset.lang.toLowerCase().indexOf('en') === 0 ? 'en' : 'pl';
+        }
+        return (document.documentElement.lang || 'pl').toLowerCase().indexOf('en') === 0 ? 'en' : 'pl';
+      }
+
+      function pushUnique(arr, item) {
+        if (arr.indexOf(item) === -1) arr.push(item);
+      }
+
+      function showGuardModal(blockedFiles, storageBlocked) {
+        resetTermsAcceptance();
+
+        if (document.getElementById('mecepyScriptGuard')) return;
+
+        var isEn = getLang() === 'en';
+        var backdrop = document.createElement('div');
+        backdrop.id = 'mecepyScriptGuard';
+        backdrop.className = 'mecepy-guard-backdrop';
+        backdrop.setAttribute('role', 'alertdialog');
+        backdrop.setAttribute('aria-modal', 'true');
+
+        var filesHtml = '';
+        if (blockedFiles.length > 0) {
+          filesHtml = '<div class="mecepy-guard-files">' + blockedFiles.map(function (f) {
+            return '<span class="mecepy-guard-file">' + f + '</span>';
+          }).join('') + '</div>';
+        }
+
+        var storageNote = storageBlocked
+          ? (isEn
+              ? '<p class="mecepy-guard-text"><strong>Browser storage (localStorage) is also blocked</strong>, which prevents saving settings and terms acceptance.</p>'
+              : '<p class="mecepy-guard-text"><strong>Zablokowano również pamięć przeglądarki (localStorage)</strong>, przez co nie można zapisać ustawień ani akceptacji regulaminu.</p>')
+          : '';
+
+        backdrop.innerHTML =
+          '<div class="mecepy-guard-box">' +
+            '<span class="mecepy-guard-badge">' + (isEn ? 'Script blocker detected' : 'Wykryto bloker skryptów') + '</span>' +
+            '<h2 class="mecepy-guard-title">' + (isEn ? 'Disable your script blocker to continue' : 'Wyłącz bloker skryptów, aby korzystać z Narzędzi') + '</h2>' +
+            '<p class="mecepy-guard-text">' + (isEn
+              ? 'Required scripts on <strong>mecepy.github.io</strong> were blocked. This site contains <strong>no ads</strong>, but its scripts are required for the tools to work properly. Your terms acceptance has been reset.'
+              : 'Wymagane skrypty na <strong>mecepy.github.io</strong> zostały zablokowane. Strona <strong>nie zawiera reklam</strong>, ale skrypty są niezbędne do działania narzędzi. Akceptacja regulaminu została zresetowana.'
+            ) + '</p>' +
+            filesHtml +
+            storageNote +
+            '<p class="mecepy-guard-text">' + (isEn
+              ? 'Add <strong>mecepy.github.io</strong> to your script blocker exceptions, reload the page, and accept the terms again.'
+              : 'Dodaj <strong>mecepy.github.io</strong> do wyjątków blokera skryptów, odśwież stronę i zaakceptuj regulamin ponownie.'
+            ) + '</p>' +
+            '<div class="mecepy-guard-actions">' +
+              '<button type="button" id="btnMecepyGuardExit" class="mecepy-guard-btn mecepy-guard-secondary">' + (isEn ? 'Leave site' : 'Wyjdź ze strony') + '</button>' +
+              '<button type="button" id="btnMecepyGuardReload" class="mecepy-guard-btn mecepy-guard-primary">' + (isEn ? 'Blocker disabled — reload' : 'Wyłączyłem bloker — odśwież') + '</button>' +
+            '</div>' +
+          '</div>';
+
+        document.documentElement.classList.add('mecepy-guard-lock');
+        document.body.classList.add('mecepy-guard-lock');
+        document.body.appendChild(backdrop);
+
+        var btnReload = document.getElementById('btnMecepyGuardReload');
+        var btnExit = document.getElementById('btnMecepyGuardExit');
+
+        if (btnReload) {
+          btnReload.addEventListener('click', function () {
+            resetTermsAcceptance();
+            window.location.reload();
+          });
+        }
+        if (btnExit) {
+          btnExit.addEventListener('click', function () {
+            resetTermsAcceptance();
+            window.location.replace(DECLINE_URL);
+          });
+        }
+      }
+
+      function verifyScripts() {
+        var blocked = (window.__MECEPY_BLOCKED_SCRIPTS__ || []).slice();
+
+        if (typeof window.MecepyLicense === 'undefined') {
+          pushUnique(blocked, 'licencja.js');
+        }
+        if (typeof window.MecepyTerms === 'undefined') {
+          pushUnique(blocked, 'regulamin.js');
+        }
+
+        var storageBlocked = !canUseLocalStorage();
+
+        if (blocked.length > 0 || storageBlocked) {
+          showGuardModal(blocked, storageBlocked);
+        }
+      }
+
+      window.addEventListener('load', function () {
+        setTimeout(verifyScripts, 1200);
+      });
+    })();
+  </script>
 </body>
 </html>
