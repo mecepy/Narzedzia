@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 
-  <!-- Krytyczne style strażnika skryptów (działają nawet bez JS i bez style.css) -->
+  <!-- Krytyczne style strażnika skryptów -->
   <style>
     html.mecepy-guard-lock,
     body.mecepy-guard-lock {
@@ -160,21 +160,21 @@
   </script>
 </head>
 <body>
-  <!-- WARSTWA 1: Pełna blokada strony przy wyłączonym JavaScript / NoScript -->
+  <!-- WARSTWA 1: Blokada strony przy wyłączonym JavaScript -->
   <noscript>
     <div class="mecepy-guard-backdrop mecepy-noscript-backdrop" role="alertdialog" aria-modal="true">
       <div class="mecepy-guard-box">
-        <span class="mecepy-guard-badge">Blokada skryptów wykryta</span>
-        <h2 class="mecepy-guard-title">Włącz JavaScript, aby korzystać z Narzędzi MECEPY</h2>
+        <span class="mecepy-guard-badge">Wymagany JavaScript</span>
+        <h2 class="mecepy-guard-title">Włącz obsługę JavaScript, aby kontynuować</h2>
         <p class="mecepy-guard-text">
-          Twoja przeglądarka lub wtyczka całkowicie blokuje działanie skryptów. Ta strona <strong>nie zawiera reklam</strong>, ale wszystkie narzędzia (koło fortuny, losowanie, drużyny, tablica wyników, podział rachunku, generator haseł, motywy, licencja i regulamin) działają lokalnie na skryptach.
+          Przeglądarka lub rozszerzenie blokuje działanie skryptów. Witryna <strong>nie wyświetla reklam</strong> — skrypty obsługują wszystkie narzędzia lokalnie w przeglądarce.
         </p>
         <p class="mecepy-guard-text">
-          Wyłącz bloker skryptów (lub dodaj <strong>mecepy.github.io</strong> do wyjątków), a następnie odśwież stronę.
+          Dodaj <strong>mecepy.github.io</strong> do wyjątków blokera skryptów, a następnie odśwież stronę.
         </p>
         <div class="mecepy-guard-actions">
-          <a href="https://www.google.com" class="mecepy-guard-btn mecepy-guard-secondary">Wyjdź ze strony</a>
-          <a href="" class="mecepy-guard-btn mecepy-guard-primary">Wyłączyłem bloker — odśwież</a>
+          <a href="https://www.google.com" class="mecepy-guard-btn mecepy-guard-secondary">Opuść stronę</a>
+          <a href="" class="mecepy-guard-btn mecepy-guard-primary">Odśwież stronę</a>
         </div>
       </div>
     </div>
@@ -197,14 +197,14 @@
   <div class="page-wrap">
     <header class="site-header">
       <h1 class="site-title" data-pl="NARZĘDZIA" data-en="TOOLS">NARZĘDZIA</h1>
-      <p class="site-subtitle" data-pl="Imprezowe i codzienne narzędzia w jednym miejscu." data-en="Party and everyday tools gathered in one place.">Imprezowe i codzienne narzędzia w jednym miejscu.</p>
+      <p class="site-subtitle" data-pl="Zestaw narzędzi grupowych i użytkowych" data-en="Group and utility tools">Zestaw narzędzi grupowych i użytkowych</p>
     </header>
 
     <div class="workspace-layout">
       <!-- LEWY PANEL NAWIGACJI -->
       <aside class="panel sidebar">
         <div class="nav-group">
-          <div class="panel-label" data-pl="Imprezowe i grupowe" data-en="Party & group">Imprezowe i grupowe</div>
+          <div class="panel-label" data-pl="Grupowe i losowania" data-en="Group & Draws">Grupowe i losowania</div>
           <div class="nav-group-items">
             <button type="button" class="tool-nav-btn active" data-tool="numbers">
               <span class="tool-nav-left">
@@ -225,6 +225,7 @@
                 <span class="tool-nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 19h5a4 4 0 0 0-3.5-4"/></svg></span>
                 <span data-pl="Losowanie osób" data-en="Name Picker">Losowanie osób</span>
               </span>
+              <span class="nav-badge" id="navPeopleBadge" style="display:none;">0</span>
             </button>
 
             <button type="button" class="tool-nav-btn" data-tool="teams">
@@ -272,9 +273,8 @@
           </div>
         </div>
 
-        <!-- OSOBNA SEKCJA NIŻEJ: DODATKOWE NARZĘDZIA -->
         <div class="nav-group">
-          <div class="panel-label" data-pl="Dodatkowe" data-en="Utilities">Dodatkowe</div>
+          <div class="panel-label" data-pl="Użytkowe" data-en="Utilities">Użytkowe</div>
           <div class="nav-group-items">
             <button type="button" class="tool-nav-btn" data-tool="password">
               <span class="tool-nav-left">
@@ -286,7 +286,7 @@
             <button type="button" class="tool-nav-btn" data-tool="decider">
               <span class="tool-nav-left">
                 <span class="tool-nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17.2" r="0.6"/></svg></span>
-                <span data-pl="Szybki decydent" data-en="Quick Decider">Szybki decydent</span>
+                <span data-pl="Szybki wybór" data-en="Quick Decider">Szybki wybór</span>
               </span>
             </button>
           </div>
@@ -301,21 +301,21 @@
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Losowanie liczb" data-en="Number Picker">Losowanie liczb</h2>
-              <p class="tool-desc" data-pl="Ustaw zakres, liczbę losowań, tryb animacji i skopiuj wynik jako czysty tekst." data-en="Set range, draw count, animation toggle, and copy the result as plain text.">Ustaw zakres, liczbę losowań, tryb animacji i skopiuj wynik jako czysty tekst.</p>
+              <p class="tool-desc" data-pl="Generator losowych liczb z określonego zakresu." data-en="Random number generator within a custom range.">Generator losowych liczb z określonego zakresu.</p>
             </div>
           </div>
 
           <div class="form-grid">
             <div class="field">
-              <label for="numMin" data-pl="Od liczby" data-en="From">Od liczby</label>
+              <label for="numMin" data-pl="Minimum" data-en="Minimum">Minimum</label>
               <input id="numMin" type="number" class="input" value="1" />
             </div>
             <div class="field">
-              <label for="numMax" data-pl="Do liczby" data-en="To">Do liczby</label>
+              <label for="numMax" data-pl="Maksimum" data-en="Maximum">Maksimum</label>
               <input id="numMax" type="number" class="input" value="100" />
             </div>
             <div class="field">
-              <label for="numCount" data-pl="Ile liczb wylosować" data-en="How many">Ile liczb wylosować</label>
+              <label for="numCount" data-pl="Liczba wyników" data-en="Count">Liczba wyników</label>
               <input id="numCount" type="number" class="input" value="1" min="1" max="200" />
             </div>
           </div>
@@ -323,16 +323,14 @@
           <div class="toggles-grid">
             <label class="toggle-card">
               <span class="toggle-text">
-                <span class="toggle-title" data-pl="Animacja losowania" data-en="Draw animation">Animacja losowania</span>
-                <span class="toggle-sub" data-pl="Wł. = imprezowe losowanie / Wył. = od razu" data-en="On = animated roll / Off = instant">Wł. = imprezowe losowanie / Wył. = od razu</span>
+                <span class="toggle-title" data-pl="Animacja losowania" data-en="Animation">Animacja losowania</span>
               </span>
               <span class="switch"><input type="checkbox" id="numAnimate" checked /><span class="slider"></span></span>
             </label>
 
             <label class="toggle-card">
               <span class="toggle-text">
-                <span class="toggle-title" data-pl="Bez powtórzeń" data-en="No repeats">Bez powtórzeń</span>
-                <span class="toggle-sub" data-pl="Każda wylosowana liczba jest unikalna" data-en="Every drawn number is unique">Każda wylosowana liczba jest unikalna</span>
+                <span class="toggle-title" data-pl="Bez powtórzeń" data-en="Unique values">Bez powtórzeń</span>
               </span>
               <span class="switch"><input type="checkbox" id="numNoRepeat" checked /><span class="slider"></span></span>
             </label>
@@ -340,46 +338,49 @@
             <label class="toggle-card">
               <span class="toggle-text">
                 <span class="toggle-title" data-pl="Sortuj rosnąco" data-en="Sort ascending">Sortuj rosnąco</span>
-                <span class="toggle-sub" data-pl="Ułóż wynik od najmniejszej do największej" data-en="Order results from smallest to largest">Ułóż wynik od najmniejszej do największej</span>
               </span>
               <span class="switch"><input type="checkbox" id="numSort" /><span class="slider"></span></span>
             </label>
           </div>
 
           <div class="btn-row">
-            <button type="button" id="btnDrawNumbers" class="btn btn-primary" data-pl="Losuj liczby" data-en="Draw numbers">Losuj liczby</button>
+            <button type="button" id="btnDrawNumbers" class="btn btn-primary" data-pl="Losuj" data-en="Draw">Losuj</button>
           </div>
 
           <div class="result-stage" id="numStage">
             <div class="numbers-display" id="numDisplay">
-              <span style="color:var(--text-muted);font-size:0.9rem;" data-pl="Kliknij „Losuj liczby”, aby zacząć." data-en="Click 'Draw numbers' to start.">Kliknij „Losuj liczby”, aby zacząć.</span>
+              <span class="empty-state" data-pl="Wynik pojawi się po uruchomieniu losowania." data-en="Results will appear here.">Wynik pojawi się po uruchomieniu losowania.</span>
             </div>
           </div>
 
           <div class="plain-copy-box" id="numPlainBox" style="display:none;">
             <span id="numPlainText"></span>
-            <button type="button" id="btnCopyNumbers" class="btn btn-secondary btn-sm" data-pl="Kopiuj tekst" data-en="Copy text">Kopiuj tekst</button>
+            <button type="button" id="btnCopyNumbers" class="btn btn-secondary btn-sm" data-pl="Kopiuj" data-en="Copy">Kopiuj</button>
           </div>
 
-          <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;">
+          <details class="collapse-box">
+            <summary class="collapse-summary">
               <span data-pl="Historia losowań" data-en="Draw history">Historia losowań</span>
-              <button type="button" id="btnClearNumHist" class="btn btn-secondary btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
+              <svg class="collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="collapse-body">
+              <div class="btn-row" style="justify-content:flex-end;">
+                <button type="button" id="btnClearNumHist" class="btn btn-secondary btn-sm" data-pl="Wyczyść historię" data-en="Clear history">Wyczyść historię</button>
+              </div>
+              <div class="history-list" id="numHistory"></div>
             </div>
-            <div class="history-list" id="numHistory"></div>
-          </div>
+          </details>
         </section>
 
-        <!-- 1B. KOŁO FORTUNY (4 TRYBY LOSOWANIA + WAGI + SZABLONY + .TXT + MOTYWY) -->
+        <!-- 2. KOŁO FORTUNY -->
         <section id="tool-wheel" class="tool-section">
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Koło fortuny" data-en="Wheel of Fortune">Koło fortuny</h2>
-              <p class="tool-desc" data-pl="Własne pola, kolory, szanse %, 4 style animacji (w tym skrzynka CS), szablony, zapis .txt oraz pełne motywy sezonowe." data-en="Custom slices, colors, odds %, 4 animation styles (including CS case), templates, .txt save, and seasonal themes.">Własne pola, kolory, szanse %, 4 style animacji (w tym skrzynka CS), szablony, zapis .txt oraz pełne motywy sezonowe.</p>
+              <p class="tool-desc" data-pl="Losowanie opcji z możliwością konfiguracji pól, wag i stylu animacji." data-en="Configurable draw with custom entries, weights, and animation styles.">Losowanie opcji z możliwością konfiguracji pól, wag i stylu animacji.</p>
             </div>
 
-            <!-- Zakładka stylów animacji losowania -->
-            <div class="seg-control" aria-label="Styl losowania">
+            <div class="seg-control" aria-label="Tryb wyświetlania">
               <button type="button" class="seg-btn active" data-wheel-mode="wheel" data-pl="Koło" data-en="Wheel">Koło</button>
               <button type="button" class="seg-btn" data-wheel-mode="cs" data-pl="Skrzynka CS" data-en="CS Case">Skrzynka CS</button>
               <button type="button" class="seg-btn" data-wheel-mode="slot" data-pl="Bęben" data-en="Slot">Bęben</button>
@@ -392,169 +393,174 @@
             <canvas class="wheel-fx-canvas" id="wheelFxCanvas" aria-hidden="true"></canvas>
             <span class="wheel-theme-badge" id="wheelThemeBadge"></span>
 
-            <!-- Tryb 1: Klasyczne Koło -->
             <div class="wheel-canvas-wrap" id="wheelModeWheel">
               <div class="wheel-pointer" id="wheelPointer" aria-hidden="true"></div>
               <canvas id="wheelCanvas" width="360" height="360"></canvas>
-              <button type="button" class="wheel-center-btn" id="wheelCenterBtn" title="Zakręć">GO</button>
+              <button type="button" class="wheel-center-btn" id="wheelCenterBtn" aria-label="Zakręć">GO</button>
             </div>
 
-            <!-- Tryb 2: Skrzynka CS -->
             <div class="wheel-cs-viewport" id="wheelModeCs" style="display:none;">
               <div class="wheel-cs-marker" aria-hidden="true"></div>
               <div class="wheel-cs-track" id="wheelCsTrack"></div>
             </div>
 
-            <!-- Tryb 3: Bęben (Slot) -->
             <div class="wheel-slot-viewport" id="wheelModeSlot" style="display:none;">
               <div class="wheel-slot-window" aria-hidden="true"></div>
               <div class="wheel-slot-track" id="wheelSlotTrack"></div>
             </div>
 
-            <!-- Tryb 4: Siatka Świetlna -->
             <div class="wheel-grid-wrap" id="wheelModeGrid" style="display:none;">
               <div class="wheel-grid-arena" id="wheelGridArena"></div>
             </div>
 
-            <!-- Baner wyniku -->
             <div class="wheel-result-banner" id="wheelResultBanner">
-              <span class="wheel-result-label" data-pl="Wylosowany wynik" data-en="Winning result">Wylosowany wynik</span>
+              <span class="wheel-result-label" data-pl="Wynik" data-en="Result">Wynik</span>
               <div class="wheel-result-value" id="wheelResultValue">—</div>
               <div class="wheel-result-meta" id="wheelResultMeta"></div>
-              <button type="button" id="btnWheelCopyWinner" class="btn btn-secondary btn-sm" data-pl="Kopiuj wynik" data-en="Copy result">Kopiuj wynik</button>
+              <button type="button" id="btnWheelCopyWinner" class="btn btn-secondary btn-sm" data-pl="Kopiuj" data-en="Copy">Kopiuj</button>
             </div>
           </div>
 
           <!-- GŁÓWNE AKCJE -->
           <div class="btn-row">
-            <button type="button" id="btnWheelSpin" class="btn btn-primary" data-pl="Zakręć / Losuj" data-en="Spin / Draw">Zakręć / Losuj</button>
+            <button type="button" id="btnWheelSpin" class="btn btn-primary" data-pl="Losuj" data-en="Spin">Losuj</button>
             <button type="button" id="btnWheelShuffle" class="btn btn-secondary" data-pl="Przetasuj" data-en="Shuffle">Przetasuj</button>
             <button type="button" id="btnWheelRestore" class="btn btn-secondary" style="display:none;" data-pl="Przywróć usunięte" data-en="Restore removed">Przywróć usunięte</button>
-            <button type="button" id="btnWheelImportPeople" class="btn btn-secondary" data-pl="Wczytaj listę osób" data-en="Load People list">Wczytaj listę osób</button>
-          </div>
-
-          <!-- SZABLONY UNIWERSALNE -->
-          <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;" data-pl="Gotowe szablony kół" data-en="Ready wheel templates">Gotowe szablony kół</div>
-            <div class="btn-row">
-              <select id="wheelPresetSelect" class="select" style="flex:1;min-width:210px;"></select>
-              <button type="button" id="btnWheelLoadPreset" class="btn btn-secondary" data-pl="Wczytaj szablon" data-en="Load template">Wczytaj szablon</button>
-            </div>
-          </div>
-
-          <!-- USTAWIENIA I OPCJE ZAAWANSOWANE -->
-          <div class="toggles-grid">
-            <label class="toggle-card">
-              <span class="toggle-text">
-                <span class="toggle-title" data-pl="Usuwaj wylosowane pola" data-en="Remove picked slices">Usuwaj wylosowane pola</span>
-                <span class="toggle-sub" data-pl="Wył. = powtarzają się / Wł. = znikają" data-en="Off = repeat / On = eliminate">Wył. = powtarzają się / Wł. = znikają</span>
-              </span>
-              <span class="switch"><input type="checkbox" id="wheelRemovePicked" /><span class="slider"></span></span>
-            </label>
-
-            <label class="toggle-card">
-              <span class="toggle-text">
-                <span class="toggle-title" data-pl="Motyw ze strony głównej" data-en="Sync site theme">Motyw ze strony głównej</span>
-                <span class="toggle-sub" data-pl="Świąteczne, sylwestrowe i inne motywy" data-en="Christmas, New Year & seasonal palettes">Świąteczne, sylwestrowe i inne motywy</span>
-              </span>
-              <span class="switch"><input type="checkbox" id="wheelThemeSync" checked /><span class="slider"></span></span>
-            </label>
-
-            <label class="toggle-card">
-              <span class="toggle-text">
-                <span class="toggle-title" data-pl="Dźwięki losowania" data-en="Spin sounds">Dźwięki losowania</span>
-                <span class="toggle-sub" data-pl="Klikanie pinów i fanfary wygranej" data-en="Pin ticks and win fanfare">Klikanie pinów i fanfary wygranej</span>
-              </span>
-              <span class="switch"><input type="checkbox" id="wheelSound" checked /><span class="slider"></span></span>
-            </label>
-
-            <label class="toggle-card">
-              <span class="toggle-text">
-                <span class="toggle-title" data-pl="Zaawansowane: Szanse / wagi" data-en="Advanced: Odds / weights">Zaawansowane: Szanse / wagi</span>
-                <span class="toggle-sub" data-pl="Ustaw prawdopodobieństwo każdego pola" data-en="Customize chance for every slice">Ustaw prawdopodobieństwo każdego pola</span>
-              </span>
-              <span class="switch"><input type="checkbox" id="wheelAdvWeights" /><span class="slider"></span></span>
-            </label>
-          </div>
-
-          <div id="wheelAdvOptions" style="display:none;flex-direction:column;gap:10px;">
-            <label class="toggle-card">
-              <span class="toggle-text">
-                <span class="toggle-title" data-pl="Szerokość wycinka wg szansy" data-en="Proportional slice widths">Szerokość wycinka wg szansy</span>
-                <span class="toggle-sub" data-pl="Wł. = większa szansa = szersze pole / Wył. = równe wycinki (ukryte szanse)" data-en="On = wider slice for higher odds / Off = equal visual slices">Wł. = większa szansa = szersze pole / Wył. = równe wycinki (ukryte szanse)</span>
-              </span>
-              <span class="switch"><input type="checkbox" id="wheelPropSlices" checked /><span class="slider"></span></span>
-            </label>
+            <button type="button" id="btnWheelImportPeople" class="btn btn-secondary" data-pl="Importuj osoby" data-en="Import people">Importuj osoby</button>
           </div>
 
           <!-- EDYTOR PÓL I KOLORÓW -->
           <div class="sub-box">
             <div class="panel-label" style="margin-bottom:4px;">
-              <span><span data-pl="Pola i kolory koła" data-en="Wheel options & colors">Pola i kolory koła</span> (<span id="wheelItemsCount">0/0</span>)</span>
+              <span><span data-pl="Pozycje" data-en="Entries">Pozycje</span> (<span id="wheelItemsCount">0/0</span>)</span>
               <div class="btn-row">
-                <button type="button" id="btnWheelToggleBulk" class="btn btn-secondary btn-sm" data-pl="Dodaj wiele naraz" data-en="Bulk add">Dodaj wiele naraz</button>
-                <button type="button" id="btnWheelRandomColors" class="btn btn-secondary btn-sm" data-pl="Losuj kolory" data-en="Random colors">Losuj kolory</button>
+                <button type="button" id="btnWheelToggleBulk" class="btn btn-secondary btn-sm" data-pl="Dodaj zbiorczo" data-en="Bulk add">Dodaj zbiorczo</button>
+                <button type="button" id="btnWheelRandomColors" class="btn btn-secondary btn-sm" data-pl="Losuj kolory" data-en="Randomize colors">Losuj kolory</button>
                 <button type="button" id="btnWheelClearItems" class="btn btn-danger btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
               </div>
             </div>
 
             <div class="btn-row">
-              <input id="wheelNewColor" type="color" class="wheel-color-inp" value="#ef4444" title="Kolor nowego pola" />
-              <input id="wheelNewText" type="text" class="input" style="flex:1;min-width:160px;" data-ph-pl="Nazwa nowego pola (np. Pizza, Krzysiek, +100 pkt)..." data-ph-en="New option name..." placeholder="Nazwa nowego pola (np. Pizza, Krzysiek, +100 pkt)..." />
-              <input id="wheelNewWeight" type="number" class="input" min="0.01" max="9999" step="0.5" value="1" style="display:none;width:82px;text-align:center;" title="Waga / szansa" />
-              <button type="button" id="btnWheelAddItem" class="btn btn-primary" data-pl="+ Dodaj" data-en="+ Add">+ Dodaj</button>
+              <input id="wheelNewColor" type="color" class="wheel-color-inp" value="#ef4444" aria-label="Kolor pozycji" />
+              <input id="wheelNewText" type="text" class="input" style="flex:1;min-width:160px;" data-ph-pl="Dodaj nową pozycję..." data-ph-en="Add a new entry..." placeholder="Dodaj nową pozycję..." />
+              <input id="wheelNewWeight" type="number" class="input" min="0.01" max="9999" step="0.5" value="1" style="display:none;width:82px;text-align:center;" aria-label="Waga" />
+              <button type="button" id="btnWheelAddItem" class="btn btn-primary" data-pl="Dodaj" data-en="Add">Dodaj</button>
             </div>
 
             <div id="wheelBulkBox" style="display:none;flex-direction:column;gap:8px;">
-              <textarea id="wheelBulkText" class="textarea" data-ph-pl="Wpisz opcje oddzielone nową linią lub przecinkiem..." data-ph-en="Enter options separated by new lines or commas..." placeholder="Wpisz opcje oddzielone nową linią lub przecinkiem..."></textarea>
-              <button type="button" id="btnWheelBulkAdd" class="btn btn-secondary btn-sm" style="align-self:flex-start;" data-pl="Dodaj wszystkie" data-en="Add all">Dodaj wszystkie</button>
+              <textarea id="wheelBulkText" class="textarea" data-ph-pl="Pozycje oddzielone nową linią lub przecinkiem..." data-ph-en="Entries separated by new lines or commas..." placeholder="Pozycje oddzielone nową linią lub przecinkiem..."></textarea>
+              <button type="button" id="btnWheelBulkAdd" class="btn btn-secondary btn-sm" style="align-self:flex-start;" data-pl="Dodaj listę" data-en="Add list">Dodaj listę</button>
             </div>
 
             <div class="wheel-items-list" id="wheelItemsList"></div>
           </div>
 
-          <!-- ZAPIS / PRZYWRACANIE (.TXT ORAZ KOD TEKSTOWY) -->
+          <!-- USTAWIENIA I SZABLONY -->
           <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;" data-pl="Zapisz lub przywróć koło (.txt / kod)" data-en="Save or restore wheel (.txt / code)">Zapisz lub przywróć koło (.txt / kod)</div>
+            <div class="panel-label" style="margin-bottom:4px;" data-pl="Szablony i ustawienia" data-en="Templates & settings">Szablony i ustawienia</div>
+
             <div class="btn-row">
-              <button type="button" id="btnWheelExportTxt" class="btn btn-secondary btn-sm" data-pl="Pobierz plik .txt" data-en="Download .txt">Pobierz plik .txt</button>
-              <button type="button" id="btnWheelImportTxt" class="btn btn-secondary btn-sm" data-pl="Wczytaj plik .txt" data-en="Upload .txt">Wczytaj plik .txt</button>
-              <button type="button" id="btnWheelCopyCode" class="btn btn-secondary btn-sm" data-pl="Kopiuj kod koła" data-en="Copy wheel code">Kopiuj kod koła</button>
-              <input id="wheelFileInput" type="file" accept=".txt,.json,text/plain" style="display:none;" />
+              <select id="wheelPresetSelect" class="select" style="flex:1;min-width:200px;" aria-label="Szablon"></select>
+              <button type="button" id="btnWheelLoadPreset" class="btn btn-secondary" data-pl="Zastosuj szablon" data-en="Apply template">Zastosuj szablon</button>
             </div>
-            <textarea id="wheelCodeArea" class="textarea" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.8rem;" data-ph-pl="Wklej tutaj skopiowany kod koła fortuny (lub zwykłą listę pól linia po linii) i kliknij „Wczytaj z pola tekstowego”..." data-ph-en="Paste your wheel code here (or a simple line-by-line list) and click 'Apply code'..." placeholder="Wklej tutaj skopiowany kod koła fortuny (lub zwykłą listę pól linia po linii) i kliknij „Wczytaj z pola tekstowego”..."></textarea>
-            <button type="button" id="btnWheelApplyCode" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-pl="Wczytaj z pola tekstowego" data-en="Apply code">Wczytaj z pola tekstowego</button>
+
+            <div class="toggles-grid">
+              <label class="toggle-card">
+                <span class="toggle-text">
+                  <span class="toggle-title" data-pl="Eliminuj wylosowane" data-en="Eliminate picked">Eliminuj wylosowane</span>
+                  <span class="toggle-sub" data-pl="Wył. powtarza, wł. usuwa po trafieniu" data-en="Remove entry after each draw">Wył. powtarza, wł. usuwa po trafieniu</span>
+                </span>
+                <span class="switch"><input type="checkbox" id="wheelRemovePicked" /><span class="slider"></span></span>
+              </label>
+
+              <label class="toggle-card">
+                <span class="toggle-text">
+                  <span class="toggle-title" data-pl="Motyw strony" data-en="Site theme">Motyw strony</span>
+                  <span class="toggle-sub" data-pl="Dostosuj paletę do aktywnego motywu" data-en="Match active site theme">Dostosuj paletę do aktywnego motywu</span>
+                </span>
+                <span class="switch"><input type="checkbox" id="wheelThemeSync" checked /><span class="slider"></span></span>
+              </label>
+
+              <label class="toggle-card">
+                <span class="toggle-text">
+                  <span class="toggle-title" data-pl="Dźwięk" data-en="Sound">Dźwięk</span>
+                  <span class="toggle-sub" data-pl="Efekty podczas losowania" data-en="Audio feedback">Efekty podczas losowania</span>
+                </span>
+                <span class="switch"><input type="checkbox" id="wheelSound" checked /><span class="slider"></span></span>
+              </label>
+
+              <label class="toggle-card">
+                <span class="toggle-text">
+                  <span class="toggle-title" data-pl="Wagi i szanse" data-en="Weights & odds">Wagi i szanse</span>
+                  <span class="toggle-sub" data-pl="Niestandardowe prawdopodobieństwo" data-en="Custom entry probabilities">Niestandardowe prawdopodobieństwo</span>
+                </span>
+                <span class="switch"><input type="checkbox" id="wheelAdvWeights" /><span class="slider"></span></span>
+              </label>
+            </div>
+
+            <div id="wheelAdvOptions" style="display:none;flex-direction:column;gap:10px;">
+              <label class="toggle-card">
+                <span class="toggle-text">
+                  <span class="toggle-title" data-pl="Proporcjonalne wycinki" data-en="Proportional slices">Proporcjonalne wycinki</span>
+                  <span class="toggle-sub" data-pl="Skaluj szerokość pól według wagi" data-en="Scale slice width by weight">Skaluj szerokość pól według wagi</span>
+                </span>
+                <span class="switch"><input type="checkbox" id="wheelPropSlices" checked /><span class="slider"></span></span>
+              </label>
+            </div>
           </div>
 
-          <!-- HISTORIA LOSOWAŃ KOŁA -->
-          <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;">
-              <span data-pl="Historia losowań koła" data-en="Wheel spin history">Historia losowań koła</span>
-              <button type="button" id="btnWheelClearHistory" class="btn btn-secondary btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
+          <!-- ZAPIS I IMPORT (.TXT / KOD) -->
+          <details class="collapse-box">
+            <summary class="collapse-summary">
+              <span data-pl="Zapis i import konfiguracji (.txt)" data-en="Export & import (.txt)">Zapis i import konfiguracji (.txt)</span>
+              <svg class="collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="collapse-body">
+              <div class="btn-row">
+                <button type="button" id="btnWheelExportTxt" class="btn btn-secondary btn-sm" data-pl="Pobierz .txt" data-en="Download .txt">Pobierz .txt</button>
+                <button type="button" id="btnWheelImportTxt" class="btn btn-secondary btn-sm" data-pl="Wczytaj .txt" data-en="Upload .txt">Wczytaj .txt</button>
+                <button type="button" id="btnWheelCopyCode" class="btn btn-secondary btn-sm" data-pl="Kopiuj kod" data-en="Copy code">Kopiuj kod</button>
+                <input id="wheelFileInput" type="file" accept=".txt,.json,text/plain" style="display:none;" />
+              </div>
+              <textarea id="wheelCodeArea" class="textarea" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.8rem;" data-ph-pl="Wklej kod konfiguracji lub listę pozycji..." data-ph-en="Paste configuration code or list of entries..." placeholder="Wklej kod konfiguracji lub listę pozycji..."></textarea>
+              <button type="button" id="btnWheelApplyCode" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-pl="Zastosuj kod" data-en="Apply code">Zastosuj kod</button>
             </div>
-            <div class="history-list" id="wheelHistory"></div>
-          </div>
+          </details>
+
+          <!-- HISTORIA LOSOWAŃ -->
+          <details class="collapse-box">
+            <summary class="collapse-summary">
+              <span data-pl="Historia losowań" data-en="Spin history">Historia losowań</span>
+              <svg class="collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="collapse-body">
+              <div class="btn-row" style="justify-content:flex-end;">
+                <button type="button" id="btnWheelClearHistory" class="btn btn-secondary btn-sm" data-pl="Wyczyść historię" data-en="Clear history">Wyczyść historię</button>
+              </div>
+              <div class="history-list" id="wheelHistory"></div>
+            </div>
+          </details>
         </section>
 
-        <!-- 2. LOSOWANIE OSÓB -->
+        <!-- 3. LOSOWANIE OSÓB -->
         <section id="tool-people" class="tool-section">
           <div class="tool-head">
             <div>
-              <h2 class="tool-title" data-pl="Losowanie osób i nicków" data-en="Name & Nick Picker">Losowanie osób i nicków</h2>
-              <p class="tool-desc" data-pl="Wspólna lista osób działa też w kole fortuny, drużynach, tablicy wyników i podziale rachunku." data-en="Shared people list also works in Wheel, Teams, Scoreboard, and Bill Splitter.">Wspólna lista osób działa też w kole fortuny, drużynach, tablicy wyników i podziale rachunku.</p>
+              <h2 class="tool-title" data-pl="Losowanie osób" data-en="Name Picker">Losowanie osób</h2>
+              <p class="tool-desc" data-pl="Wspólna baza uczestników synchronizowana między narzędziami." data-en="Shared participant list synced across tools.">Wspólna baza uczestników synchronizowana między narzędziami.</p>
             </div>
             <div class="btn-row">
-              <button type="button" id="btnImportKarcianka" class="btn btn-secondary btn-sm" data-pl="Wczytaj z Karcianki" data-en="Import from Card Game">Wczytaj z Karcianki</button>
-              <button type="button" id="btnExportKarcianka" class="btn btn-secondary btn-sm" data-pl="Zapisz do Karcianki" data-en="Save to Card Game">Zapisz do Karcianki</button>
+              <button type="button" id="btnImportKarcianka" class="btn btn-secondary btn-sm" data-pl="Importuj z Karcianki" data-en="Import from Card Game">Importuj z Karcianki</button>
+              <button type="button" id="btnExportKarcianka" class="btn btn-secondary btn-sm" data-pl="Zapisz do Karcianki" data-en="Export to Card Game">Zapisz do Karcianki</button>
             </div>
           </div>
 
           <div class="sub-box">
             <div class="panel-label" style="margin-bottom:4px;">
-              <span data-pl="Dodaj osobę" data-en="Add person">Dodaj osobę</span>
+              <span data-pl="Dodaj uczestnika" data-en="Add participant">Dodaj uczestnika</span>
               <div class="btn-row">
-                <button type="button" id="btnTogglePersonExtra" class="btn btn-secondary btn-sm" data-pl="+ Więcej danych" data-en="+ Extra details">+ Więcej danych</button>
-                <button type="button" id="btnToggleBulkPeople" class="btn btn-secondary btn-sm" data-pl="Dodaj wielu naraz" data-en="Bulk add">Dodaj wielu naraz</button>
+                <button type="button" id="btnTogglePersonExtra" class="btn btn-secondary btn-sm" data-pl="Dodatkowe pola" data-en="Extra fields">Dodatkowe pola</button>
+                <button type="button" id="btnToggleBulkPeople" class="btn btn-secondary btn-sm" data-pl="Dodaj zbiorczo" data-en="Bulk add">Dodaj zbiorczo</button>
               </div>
             </div>
 
@@ -565,24 +571,24 @@
 
             <div id="personExtraFields" class="form-grid-2" style="display:none;">
               <div class="field">
-                <label for="personTag" data-pl="Rola / tag (opcjonalnie)" data-en="Role / tag (optional)">Rola / tag (opcjonalnie)</label>
-                <input id="personTag" type="text" class="input" data-ph-pl="np. Kierowca, DJ, Solenizant" data-ph-en="e.g. Driver, DJ, Host" placeholder="np. Kierowca, DJ, Solenizant" />
+                <label for="personTag" data-pl="Etykieta (opcjonalnie)" data-en="Tag (optional)">Etykieta (opcjonalnie)</label>
+                <input id="personTag" type="text" class="input" data-ph-pl="Rola lub grupa" data-ph-en="Role or group" placeholder="Rola lub grupa" />
               </div>
               <div class="field">
                 <label for="personNote" data-pl="Notatka (opcjonalnie)" data-en="Note (optional)">Notatka (opcjonalnie)</label>
-                <input id="personNote" type="text" class="input" data-ph-pl="Krótka informacja..." data-ph-en="Short note..." placeholder="Krótka informacja..." />
+                <input id="personNote" type="text" class="input" data-ph-pl="Krótka notatka" data-ph-en="Short note" placeholder="Krótka notatka" />
               </div>
             </div>
 
             <div id="bulkPeopleBox" style="display:none;flex-direction:column;gap:8px;">
-              <textarea id="bulkPeopleText" class="textarea" data-ph-pl="Wpisz imiona oddzielone przecinkiem lub nową linią..." data-ph-en="Enter names separated by comma or new line..." placeholder="Wpisz imiona oddzielone przecinkiem lub nową linią..."></textarea>
-              <button type="button" id="btnBulkAddPeople" class="btn btn-secondary btn-sm" style="align-self:flex-start;" data-pl="Dodaj wszystkie" data-en="Add all">Dodaj wszystkie</button>
+              <textarea id="bulkPeopleText" class="textarea" data-ph-pl="Imiona oddzielone przecinkiem lub nową linią..." data-ph-en="Names separated by commas or new lines..." placeholder="Imiona oddzielone przecinkiem lub nową linią..."></textarea>
+              <button type="button" id="btnBulkAddPeople" class="btn btn-secondary btn-sm" style="align-self:flex-start;" data-pl="Dodaj listę" data-en="Add list">Dodaj listę</button>
             </div>
           </div>
 
           <div class="sub-box">
             <div class="panel-label" style="margin-bottom:4px;">
-              <span><span data-pl="Lista osób" data-en="People list">Lista osób</span> (<span id="peopleCountLabel">0 os.</span>)</span>
+              <span><span data-pl="Uczestnicy" data-en="Participants">Uczestnicy</span> (<span id="peopleCountLabel">0</span>)</span>
               <button type="button" id="btnClearPeople" class="btn btn-danger btn-sm" data-pl="Wyczyść listę" data-en="Clear list">Wyczyść listę</button>
             </div>
             <div class="people-list" id="peopleListEl"></div>
@@ -590,52 +596,50 @@
 
           <div class="form-grid">
             <div class="field">
-              <label for="peopleDrawCount" data-pl="Ile osób wylosować" data-en="How many to draw">Ile osób wylosować</label>
+              <label for="peopleDrawCount" data-pl="Liczba osób" data-en="Count">Liczba osób</label>
               <input id="peopleDrawCount" type="number" class="input" value="1" min="1" max="50" />
             </div>
             <label class="toggle-card">
               <span class="toggle-text">
                 <span class="toggle-title" data-pl="Animacja" data-en="Animation">Animacja</span>
-                <span class="toggle-sub" data-pl="Losowanie z efektem" data-en="Animated roll">Losowanie z efektem</span>
               </span>
               <span class="switch"><input type="checkbox" id="peopleAnimate" checked /><span class="slider"></span></span>
             </label>
             <label class="toggle-card">
               <span class="toggle-text">
-                <span class="toggle-title" data-pl="Bez powtórzeń" data-en="No repeats">Bez powtórzeń</span>
-                <span class="toggle-sub" data-pl="Odznaczaj wylosowanych" data-en="Eliminate drawn">Odznaczaj wylosowanych</span>
+                <span class="toggle-title" data-pl="Bez powtórzeń" data-en="Unique draws">Bez powtórzeń</span>
               </span>
               <span class="switch"><input type="checkbox" id="peopleNoRepeat" checked /><span class="slider"></span></span>
             </label>
           </div>
 
           <div class="btn-row">
-            <button type="button" id="btnDrawPeople" class="btn btn-primary" data-pl="Wylosuj osobę" data-en="Pick person">Wylosuj osobę</button>
+            <button type="button" id="btnDrawPeople" class="btn btn-primary" data-pl="Losuj" data-en="Draw">Losuj</button>
             <button type="button" id="btnResetPeoplePool" class="btn btn-secondary" data-pl="Resetuj pulę" data-en="Reset pool">Resetuj pulę</button>
           </div>
 
           <div class="result-stage" id="peopleStage">
             <div class="numbers-display" id="peopleDisplay">
-              <span style="color:var(--text-muted);font-size:0.9rem;" data-pl="Wynik losowania pojawi się tutaj." data-en="Draw result will appear here.">Wynik losowania pojawi się tutaj.</span>
+              <span class="empty-state" data-pl="Wynik pojawi się po uruchomieniu losowania." data-en="Results will appear here.">Wynik pojawi się po uruchomieniu losowania.</span>
             </div>
           </div>
 
           <div class="plain-copy-box" id="peoplePlainBox" style="display:none;">
             <span id="peoplePlainText"></span>
-            <button type="button" id="btnCopyPeople" class="btn btn-secondary btn-sm" data-pl="Kopiuj tekst" data-en="Copy text">Kopiuj tekst</button>
+            <button type="button" id="btnCopyPeople" class="btn btn-secondary btn-sm" data-pl="Kopiuj" data-en="Copy">Kopiuj</button>
           </div>
         </section>
 
-        <!-- 3. PODZIAŁ NA DRUŻYNY -->
+        <!-- 4. PODZIAŁ NA DRUŻYNY -->
         <section id="tool-teams" class="tool-section">
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Podział na drużyny" data-en="Team Splitter">Podział na drużyny</h2>
-              <p class="tool-desc" data-pl="Podziel zaznaczone osoby na równe zespoły i wyślij je jednym kliknięciem do Tablicy wyników." data-en="Split selected people into balanced teams and send them straight to the Scoreboard.">Podziel zaznaczone osoby na równe zespoły i wyślij je jednym kliknięciem do Tablicy wyników.</p>
+              <p class="tool-desc" data-pl="Losowe przydzielanie uczestników do zrównoważonych zespołów." data-en="Randomly assign participants into balanced teams.">Losowe przydzielanie uczestników do zrównoważonych zespołów.</p>
             </div>
             <div class="seg-control">
-              <button type="button" class="seg-btn active" data-team-mode="byCount" data-pl="Liczba drużyn" data-en="By team count">Liczba drużyn</button>
-              <button type="button" class="seg-btn" data-team-mode="bySize" data-pl="Rozmiar drużyny" data-en="By team size">Rozmiar drużyny</button>
+              <button type="button" class="seg-btn active" data-team-mode="byCount" data-pl="Liczba drużyn" data-en="Team count">Liczba drużyn</button>
+              <button type="button" class="seg-btn" data-team-mode="bySize" data-pl="Rozmiar" data-en="Team size">Rozmiar</button>
             </div>
           </div>
 
@@ -645,56 +649,55 @@
               <input id="teamValueInput" type="number" class="input" value="2" min="1" max="20" />
             </div>
             <div class="field">
-              <label for="teamCustomNames" data-pl="Własne nazwy drużyn po przecinku (opcjonalnie)" data-en="Custom team names, comma-separated (optional)">Własne nazwy drużyn po przecinku (opcjonalnie)</label>
+              <label for="teamCustomNames" data-pl="Nazwy drużyn (opcjonalnie)" data-en="Team names (optional)">Nazwy drużyn (opcjonalnie)</label>
               <input id="teamCustomNames" type="text" class="input" data-ph-pl="np. Alfa, Bravo, Charlie" data-ph-en="e.g. Alpha, Bravo, Charlie" placeholder="np. Alfa, Bravo, Charlie" />
             </div>
           </div>
 
           <label class="toggle-card">
             <span class="toggle-text">
-              <span class="toggle-title" data-pl="Wylosuj kapitana w każdej drużynie" data-en="Pick a captain for each team">Wylosuj kapitana w każdej drużynie</span>
-              <span class="toggle-sub" data-pl="Automatycznie wyróżnia jedną osobę w zespole" data-en="Automatically highlights one member per team">Automatycznie wyróżnia jedną osobę w zespole</span>
+              <span class="toggle-title" data-pl="Wylosuj kapitana" data-en="Assign team captains">Wylosuj kapitana</span>
             </span>
             <span class="switch"><input type="checkbox" id="teamPickCaptain" checked /><span class="slider"></span></span>
           </label>
 
           <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;" data-pl="Kto bierze udział?" data-en="Who is participating?">Kto bierze udział?</div>
+            <div class="panel-label" style="margin-bottom:4px;" data-pl="Uczestnicy" data-en="Participants">Uczestnicy</div>
             <div class="check-chips" id="teamPeopleChecks"></div>
           </div>
 
           <div class="btn-row">
-            <button type="button" id="btnGenerateTeams" class="btn btn-primary" data-pl="Podziel na drużyny" data-en="Split into teams">Podziel na drużyny</button>
+            <button type="button" id="btnGenerateTeams" class="btn btn-primary" data-pl="Generuj drużyny" data-en="Generate teams">Generuj drużyny</button>
             <button type="button" id="btnCopyTeams" class="btn btn-secondary" style="display:none;" data-pl="Kopiuj składy" data-en="Copy teams">Kopiuj składy</button>
-            <button type="button" id="btnSendTeamsToScore" class="btn btn-secondary" style="display:none;" data-pl="Wyślij do Tablicy wyników →" data-en="Send to Scoreboard →">Wyślij do Tablicy wyników →</button>
+            <button type="button" id="btnSendTeamsToScore" class="btn btn-secondary" style="display:none;" data-pl="Prześlij do tablicy wyników →" data-en="Send to Scoreboard →">Prześlij do tablicy wyników →</button>
           </div>
 
           <div class="teams-grid" id="teamsOutput"></div>
         </section>
 
-        <!-- 4. ZAAWANSOWANA TABLICA WYNIKÓW -->
+        <!-- 5. TABLICA WYNIKÓW -->
         <section id="tool-scoreboard" class="tool-section">
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Tablica wyników" data-en="Scoreboard">Tablica wyników</h2>
-              <p class="tool-desc" data-pl="Rundy, cel punktowy, szybkie przyciski, wbudowany stoper i automatyczny zapis." data-en="Rounds, target score, quick steps, built-in timer, and auto-save.">Rundy, cel punktowy, szybkie przyciski, wbudowany stoper i automatyczny zapis.</p>
+              <p class="tool-desc" data-pl="Śledzenie punktów, rund i czasu gry z automatycznym zapisem." data-en="Score, round, and timer tracking with auto-save.">Śledzenie punktów, rund i czasu gry z automatycznym zapisem.</p>
             </div>
-            <span class="badge" id="scoreRoundBadge" style="font-size:0.84rem;padding:6px 12px;">Runda 1</span>
+            <span class="tool-meta-pill" id="scoreRoundBadge">Runda 1</span>
           </div>
 
           <div class="btn-row">
-            <input id="scoreAddName" type="text" class="input" style="flex:1;min-width:170px;" data-ph-pl="Dodaj gracza lub drużynę..." data-ph-en="Add player or team..." placeholder="Dodaj gracza lub drużynę..." />
+            <input id="scoreAddName" type="text" class="input" style="flex:1;min-width:170px;" data-ph-pl="Nazwa gracza lub drużyny..." data-ph-en="Player or team name..." placeholder="Nazwa gracza lub drużyny..." />
             <button type="button" id="btnScoreAdd" class="btn btn-primary" data-pl="Dodaj" data-en="Add">Dodaj</button>
-            <button type="button" id="btnScoreImportPeople" class="btn btn-secondary" data-pl="Wczytaj z listy osób" data-en="Import from People">Wczytaj z listy osób</button>
+            <button type="button" id="btnScoreImportPeople" class="btn btn-secondary" data-pl="Importuj osoby" data-en="Import people">Importuj osoby</button>
           </div>
 
           <div class="form-grid-2">
             <div class="field">
-              <label for="scoreTarget" data-pl="Cel punktowy (0 = bez limitu)" data-en="Target score (0 = unlimited)">Cel punktowy (0 = bez limitu)</label>
+              <label for="scoreTarget" data-pl="Cel punktowy (0 = brak)" data-en="Target score (0 = none)">Cel punktowy (0 = brak)</label>
               <input id="scoreTarget" type="number" class="input" min="0" placeholder="0" />
             </div>
             <div class="field">
-              <label for="scoreCustomStep" data-pl="Własny skok punktów (+/-)" data-en="Custom step (+/-)">Własny skok punktów (+/-)</label>
+              <label for="scoreCustomStep" data-pl="Własny krok (+/-)" data-en="Custom step (+/-)">Własny krok (+/-)</label>
               <input id="scoreCustomStep" type="number" class="input" value="10" min="1" />
             </div>
           </div>
@@ -702,29 +705,26 @@
           <div class="toggles-grid">
             <label class="toggle-card">
               <span class="toggle-text">
-                <span class="toggle-title" data-pl="Auto-sortowanie rankingu" data-en="Auto-sort ranking">Auto-sortowanie rankingu</span>
-                <span class="toggle-sub" data-pl="Lider zawsze na samej górze" data-en="Leader stays at the top">Lider zawsze na samej górze</span>
+                <span class="toggle-title" data-pl="Sortowanie rankingu" data-en="Auto-sort ranking">Sortowanie rankingu</span>
               </span>
               <span class="switch"><input type="checkbox" id="scoreAutoSort" checked /><span class="slider"></span></span>
             </label>
 
             <label class="toggle-card">
               <span class="toggle-text">
-                <span class="toggle-title" data-pl="Mniej punktów = lepiej" data-en="Lower score wins">Mniej punktów = lepiej</span>
-                <span class="toggle-sub" data-pl="Tryb np. do gier karcianych / golfa" data-en="For games where lowest score wins">Tryb np. do gier karcianych / golfa</span>
+                <span class="toggle-title" data-pl="Niższy wynik wygrywa" data-en="Lowest score wins">Niższy wynik wygrywa</span>
               </span>
               <span class="switch"><input type="checkbox" id="scoreLowWins" /><span class="slider"></span></span>
             </label>
           </div>
 
-          <!-- Wbudowany szybki minutnik rundy -->
           <div class="sub-box" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;">
             <div style="display:flex;align-items:center;gap:12px;">
-              <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);" data-pl="Stoper rundy" data-en="Round timer">Stoper rundy</span>
+              <span style="font-size:0.74rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);" data-pl="Minutnik" data-en="Timer">Minutnik</span>
               <span id="scoreTimerDisplay" style="font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;">0:30</span>
             </div>
             <div class="btn-row">
-              <input id="scoreTimerSec" type="number" class="input" style="width:82px;padding:7px 10px;" value="30" min="5" max="3600" />
+              <input id="scoreTimerSec" type="number" class="input" style="width:82px;padding:7px 10px;" value="30" min="5" max="3600" aria-label="Sekundy" />
               <button type="button" id="btnScoreTimerStart" class="btn btn-secondary btn-sm" data-pl="Start" data-en="Start">Start</button>
               <button type="button" id="btnScoreTimerReset" class="btn btn-secondary btn-sm" data-pl="Reset" data-en="Reset">Reset</button>
             </div>
@@ -736,44 +736,47 @@
             <button type="button" id="btnScoreSaveRound" class="btn btn-primary" data-pl="Zapisz rundę" data-en="Save round">Zapisz rundę</button>
             <button type="button" id="btnScoreCopy" class="btn btn-secondary" data-pl="Kopiuj ranking" data-en="Copy ranking">Kopiuj ranking</button>
             <button type="button" id="btnScoreResetPts" class="btn btn-secondary" data-pl="Zeruj punkty" data-en="Reset scores">Zeruj punkty</button>
-            <button type="button" id="btnScoreClearAll" class="btn btn-danger" data-pl="Usuń wszystkich" data-en="Clear all">Usuń wszystkich</button>
+            <button type="button" id="btnScoreClearAll" class="btn btn-danger" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
           </div>
 
-          <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;" data-pl="Historia rund" data-en="Rounds log">Historia rund</div>
-            <div class="history-list" id="scoreRoundsHistory"></div>
-          </div>
+          <details class="collapse-box">
+            <summary class="collapse-summary">
+              <span data-pl="Historia rund" data-en="Round history">Historia rund</span>
+              <svg class="collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="collapse-body">
+              <div class="history-list" id="scoreRoundsHistory"></div>
+            </div>
+          </details>
         </section>
 
-        <!-- 5. KOSTKA I MONETA -->
+        <!-- 6. KOSTKA I MONETA -->
         <section id="tool-dice" class="tool-section">
           <div class="tool-head">
             <div>
-              <h2 class="tool-title" data-pl="Rzut kostką i monetą" data-en="Dice & Coin Flip">Rzut kostką i monetą</h2>
-              <p class="tool-desc" data-pl="Szybki rzut monetą oraz zestaw kostek (K4–K100) z modyfikatorem." data-en="Quick coin flip and multi-sided dice roller (D4–D100) with modifier.">Szybki rzut monetą oraz zestaw kostek (K4–K100) z modyfikatorem.</p>
+              <h2 class="tool-title" data-pl="Kostka i moneta" data-en="Dice & Coin">Kostka i moneta</h2>
+              <p class="tool-desc" data-pl="Symulator rzutu monetą oraz kostek wielościennych K4–K100." data-en="Coin flip and polyhedral dice roller (D4–D100).">Symulator rzutu monetą oraz kostek wielościennych K4–K100.</p>
             </div>
           </div>
 
           <div class="form-grid-2">
-            <!-- MONETA -->
             <div class="sub-box" style="align-items:center;text-align:center;">
-              <div class="panel-label" style="width:100%;" data-pl="Rzut monetą" data-en="Coin flip">Rzut monetą</div>
+              <div class="panel-label" style="width:100%;" data-pl="Moneta" data-en="Coin">Moneta</div>
               <div class="coin-stage">
                 <div class="coin" id="coinVisual">?</div>
-                <div id="coinStats" style="font-size:0.82rem;color:var(--text-secondary);"></div>
+                <div id="coinStats" style="font-size:0.8rem;color:var(--text-secondary);"></div>
                 <div class="btn-row">
-                  <button type="button" id="btnFlipCoin" class="btn btn-primary" data-pl="Rzuć monetą" data-en="Flip coin">Rzuć monetą</button>
+                  <button type="button" id="btnFlipCoin" class="btn btn-primary" data-pl="Rzuć" data-en="Flip">Rzuć</button>
                   <button type="button" id="btnResetCoin" class="btn btn-secondary btn-sm" data-pl="Reset" data-en="Reset">Reset</button>
                 </div>
               </div>
             </div>
 
-            <!-- KOSTKA -->
             <div class="sub-box">
-              <div class="panel-label" data-pl="Rzut kostkami" data-en="Roll dice">Rzut kostkami</div>
+              <div class="panel-label" data-pl="Kostki" data-en="Dice">Kostki</div>
               <div class="form-grid">
                 <div class="field">
-                  <label for="diceSides" data-pl="Kostka" data-en="Die">Kostka</label>
+                  <label for="diceSides" data-pl="Typ" data-en="Type">Typ</label>
                   <select id="diceSides" class="select">
                     <option value="4">K4</option>
                     <option value="6" selected>K6</option>
@@ -785,44 +788,48 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label for="diceCount" data-pl="Ilość" data-en="Count">Ilość</label>
+                  <label for="diceCount" data-pl="Liczba" data-en="Count">Liczba</label>
                   <input id="diceCount" type="number" class="input" value="2" min="1" max="12" />
                 </div>
                 <div class="field">
-                  <label for="diceMod" data-pl="Mod (+/-)" data-en="Mod (+/-)">Mod (+/-)</label>
+                  <label for="diceMod" data-pl="Mod." data-en="Mod.">Mod.</label>
                   <input id="diceMod" type="number" class="input" value="0" />
                 </div>
               </div>
               <button type="button" id="btnRollDice" class="btn btn-primary" data-pl="Rzuć kostkami" data-en="Roll dice">Rzuć kostkami</button>
               <div class="dice-pills" id="diceResults"></div>
-              <div id="diceTotal" style="text-align:center;font-size:0.92rem;font-weight:600;color:var(--text);"></div>
+              <div id="diceTotal" style="text-align:center;font-size:0.9rem;font-weight:600;color:var(--text);"></div>
             </div>
           </div>
 
-          <div class="sub-box">
-            <div class="panel-label" style="margin-bottom:4px;" data-pl="Ostatnie rzuty kostkami" data-en="Recent dice rolls">Ostatnie rzuty kostkami</div>
-            <div class="history-list" id="diceHistory"></div>
-          </div>
+          <details class="collapse-box">
+            <summary class="collapse-summary">
+              <span data-pl="Historia rzutów" data-en="Roll history">Historia rzutów</span>
+              <svg class="collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="collapse-body">
+              <div class="history-list" id="diceHistory"></div>
+            </div>
+          </details>
         </section>
 
-        <!-- 6. ZAAWANSOWANY PODZIAŁ RACHUNKU -->
+        <!-- 7. PODZIAŁ RACHUNKU -->
         <section id="tool-bill" class="tool-section">
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Podział rachunku" data-en="Bill Splitter">Podział rachunku</h2>
-              <p class="tool-desc" data-pl="Szybki podział po równo lub dokładne rozliczenie zrzutki — kto komu ile oddaje." data-en="Quick equal split or detailed group expense settlement — who owes whom.">Szybki podział po równo lub dokładne rozliczenie zrzutki — kto komu ile oddaje.</p>
+              <p class="tool-desc" data-pl="Kalkulator równego podziału oraz rozliczeń grupowych." data-en="Equal bill split and group expense settlement calculator.">Kalkulator równego podziału oraz rozliczeń grupowych.</p>
             </div>
             <div class="seg-control">
-              <button type="button" class="seg-btn active" data-bill-tab="equal" data-pl="Po równo" data-en="Equal split">Po równo</button>
-              <button type="button" class="seg-btn" data-bill-tab="split" data-pl="Szczegółowe (kto za co)" data-en="Detailed (who paid)">Szczegółowe (kto za co)</button>
+              <button type="button" class="seg-btn active" data-bill-tab="equal" data-pl="Po równo" data-en="Equal">Po równo</button>
+              <button type="button" class="seg-btn" data-bill-tab="split" data-pl="Rozliczenie grupowe" data-en="Group split">Rozliczenie grupowe</button>
             </div>
           </div>
 
-          <!-- TRYB 1: PO RÓWNO -->
           <div id="billEqualPane" style="display:flex;flex-direction:column;gap:14px;">
             <div class="form-grid">
               <div class="field">
-                <label for="eqTotal" data-pl="Kwota rachunku (zł)" data-en="Total bill (PLN)">Kwota rachunku (zł)</label>
+                <label for="eqTotal" data-pl="Kwota (zł)" data-en="Amount (PLN)">Kwota (zł)</label>
                 <input id="eqTotal" type="number" step="0.01" class="input" value="120" min="0" />
               </div>
               <div class="field">
@@ -836,16 +843,16 @@
                 </select>
               </div>
               <div class="field">
-                <label for="eqPeopleCount" data-pl="Liczba osób" data-en="People count">Liczba osób</label>
+                <label for="eqPeopleCount" data-pl="Liczba osób" data-en="People">Liczba osób</label>
                 <input id="eqPeopleCount" type="number" class="input" value="4" min="1" />
               </div>
             </div>
 
             <div class="btn-row">
-              <button type="button" id="btnEqUsePeopleList" class="btn btn-secondary btn-sm" data-pl="Wstaw liczbę z listy osób" data-en="Use count from People list">Wstaw liczbę z listy osób</button>
+              <button type="button" id="btnEqUsePeopleList" class="btn btn-secondary btn-sm" data-pl="Użyj liczby z listy osób" data-en="Use People count">Użyj liczby z listy osób</button>
               <label class="check-chip">
                 <input type="checkbox" id="eqRoundUp" />
-                <span data-pl="Zaokrąglaj w górę do pełnych zł" data-en="Round up to full PLN">Zaokrąglaj w górę do pełnych zł</span>
+                <span data-pl="Zaokrąglij w górę" data-en="Round up">Zaokrąglij w górę</span>
               </label>
             </div>
 
@@ -856,67 +863,66 @@
             </div>
           </div>
 
-          <!-- TRYB 2: SZCZEGÓŁOWY -->
           <div id="billSplitPane" style="display:none;flex-direction:column;gap:14px;">
             <div class="sub-box">
-              <div class="panel-label" style="margin-bottom:4px;" data-pl="Dodaj pozycję / wydatek" data-en="Add expense item">Dodaj pozycję / wydatek</div>
+              <div class="panel-label" style="margin-bottom:4px;" data-pl="Nowy wydatek" data-en="New expense">Nowy wydatek</div>
               <div class="form-grid">
                 <div class="field">
-                  <label for="expTitle" data-pl="Za co?" data-en="What for?">Za co?</label>
-                  <input id="expTitle" type="text" class="input" data-ph-pl="np. Pizza, Napoje, Uber" data-ph-en="e.g. Pizza, Drinks, Taxi" placeholder="np. Pizza, Napoje, Uber" />
+                  <label for="expTitle" data-pl="Opis" data-en="Description">Opis</label>
+                  <input id="expTitle" type="text" class="input" data-ph-pl="np. Zakupy, Transport" data-ph-en="e.g. Groceries, Transport" placeholder="np. Zakupy, Transport" />
                 </div>
                 <div class="field">
                   <label for="expAmount" data-pl="Kwota (zł)" data-en="Amount (PLN)">Kwota (zł)</label>
                   <input id="expAmount" type="number" step="0.01" class="input" placeholder="0.00" />
                 </div>
                 <div class="field">
-                  <label for="expPayer" data-pl="Kto zapłacił?" data-en="Paid by">Kto zapłacił?</label>
+                  <label for="expPayer" data-pl="Płatnik" data-en="Paid by">Płatnik</label>
                   <select id="expPayer" class="select"></select>
                 </div>
               </div>
 
               <div class="field">
-                <label data-pl="Na kogo podzielić ten wydatek?" data-en="Split between whom?">Na kogo podzielić ten wydatek?</label>
+                <label data-pl="Uczestnicy podziału" data-en="Split between">Uczestnicy podziału</label>
                 <div class="check-chips" id="expParticipants"></div>
               </div>
 
               <div class="btn-row">
-                <button type="button" id="btnExpAdd" class="btn btn-primary" data-pl="+ Dodaj wydatek" data-en="+ Add expense">+ Dodaj wydatek</button>
+                <button type="button" id="btnExpAdd" class="btn btn-primary" data-pl="Dodaj wydatek" data-en="Add expense">Dodaj wydatek</button>
               </div>
             </div>
 
             <div class="sub-box">
               <div class="panel-label" style="margin-bottom:4px;">
-                <span data-pl="Lista wydatków" data-en="Expenses list">Lista wydatków</span>
+                <span data-pl="Wydatki" data-en="Expenses">Wydatki</span>
                 <button type="button" id="btnExpClear" class="btn btn-danger btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
               </div>
               <div id="expList" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
 
             <div class="sub-box">
-              <div class="panel-label" style="margin-bottom:4px;" data-pl="Rozliczenie — kto komu oddaje" data-en="Settlement — who owes whom">Rozliczenie — kto komu oddaje</div>
+              <div class="panel-label" style="margin-bottom:4px;" data-pl="Rozliczenie" data-en="Settlement">Rozliczenie</div>
               <div id="expSettlements" style="display:flex;flex-direction:column;gap:8px;"></div>
               <div class="field" style="margin-top:6px;">
-                <label for="expBlikNote" data-pl="Opcjonalny numer BLIK / notatka do podsumowania" data-en="Optional BLIK number / note for summary">Opcjonalny numer BLIK / notatka do podsumowania</label>
-                <input id="expBlikNote" type="text" class="input" data-ph-pl="np. BLIK na 123 456 789" data-ph-en="e.g. Transfer details" placeholder="np. BLIK na 123 456 789" />
+                <label for="expBlikNote" data-pl="Dane do przelewu / notatka (opcjonalnie)" data-en="Transfer note (optional)">Dane do przelewu / notatka (opcjonalnie)</label>
+                <input id="expBlikNote" type="text" class="input" data-ph-pl="np. numer BLIK lub konto" data-ph-en="e.g. transfer details" placeholder="np. numer BLIK lub konto" />
               </div>
               <div class="btn-row">
-                <button type="button" id="btnExpCopy" class="btn btn-secondary" data-pl="Kopiuj rozliczenie na czat" data-en="Copy summary for chat">Kopiuj rozliczenie na czat</button>
+                <button type="button" id="btnExpCopy" class="btn btn-secondary" data-pl="Kopiuj podsumowanie" data-en="Copy summary">Kopiuj podsumowanie</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 7. PLAYLISTY IMPREZOWE -->
+        <!-- 8. PLAYLISTY -->
         <section id="tool-playlists" class="tool-section">
           <div class="tool-head">
             <div>
-              <h2 class="tool-title" data-pl="Playlisty imprezowe" data-en="Party Playlists">Playlisty imprezowe</h2>
-              <p class="tool-desc" data-pl="Sprawdzone playlisty z odtwarzaczem na miejscu. Możesz zgłosić własną lub podesłać utwór." data-en="Curated playlists with built-in players. Submit your own playlist or suggest a track.">Sprawdzone playlisty z odtwarzaczem na miejscu. Możesz zgłosić własną lub podesłać utwór.</p>
+              <h2 class="tool-title" data-pl="Playlisty" data-en="Playlists">Playlisty</h2>
+              <p class="tool-desc" data-pl="Wybrane playlisty muzyczne z wbudowanym odtwarzaczem." data-en="Curated playlists with built-in players.">Wybrane playlisty muzyczne z wbudowanym odtwarzaczem.</p>
             </div>
             <div class="btn-row">
-              <button type="button" id="btnSuggestPlaylist" class="btn btn-primary btn-sm" data-pl="+ Zaproponuj playlistę" data-en="+ Submit playlist">+ Zaproponuj playlistę</button>
-              <button type="button" id="btnSuggestTrack" class="btn btn-secondary btn-sm" data-pl="+ Zaproponuj utwór" data-en="+ Suggest track">+ Zaproponuj utwór</button>
+              <button type="button" id="btnSuggestPlaylist" class="btn btn-primary btn-sm" data-pl="Zgłoś playlistę" data-en="Submit playlist">Zgłoś playlistę</button>
+              <button type="button" id="btnSuggestTrack" class="btn btn-secondary btn-sm" data-pl="Zgłoś utwór" data-en="Suggest track">Zgłoś utwór</button>
               <button type="button" id="btnRefreshPlaylists" class="btn btn-secondary btn-sm" data-pl="Odśwież" data-en="Refresh">Odśwież</button>
             </div>
           </div>
@@ -925,16 +931,16 @@
           <div class="playlist-grid" id="playlistsGrid"></div>
         </section>
 
-        <!-- 8. GENERATOR HASEŁ (SEKCJA DODATKOWA) -->
+        <!-- 9. GENERATOR HASEŁ -->
         <section id="tool-password" class="tool-section">
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Generator haseł" data-en="Password Generator">Generator haseł</h2>
-              <p class="tool-desc" data-pl="Bezpieczne hasła generowane wyłącznie lokalnie w Twojej przeglądarce." data-en="Cryptographically secure passwords generated 100% locally in your browser.">Bezpieczne hasła generowane wyłącznie lokalnie w Twojej przeglądarce.</p>
+              <p class="tool-desc" data-pl="Kryptograficzne generowanie haseł lokalnie w przeglądarce." data-en="Cryptographic password generation locally in your browser.">Kryptograficzne generowanie haseł lokalnie w przeglądarce.</p>
             </div>
           </div>
 
-          <div class="result-stage" style="min-height:110px;">
+          <div class="result-stage" style="min-height:112px;">
             <div class="pass-output" id="passOutput">—</div>
             <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px;">
               <div class="strength-bar"><div class="strength-fill" id="passStrengthFill"></div></div>
@@ -943,24 +949,24 @@
           </div>
 
           <div class="btn-row">
-            <button type="button" id="btnGenPass" class="btn btn-primary" data-pl="Wygeneruj nowe" data-en="Generate new">Wygeneruj nowe</button>
-            <button type="button" id="btnCopyPass" class="btn btn-secondary" data-pl="Kopiuj hasło" data-en="Copy password">Kopiuj hasło</button>
-            <button type="button" id="btnGenPass5" class="btn btn-secondary" data-pl="Pokaż 5 propozycji" data-en="Show 5 options">Pokaż 5 propozycji</button>
+            <button type="button" id="btnGenPass" class="btn btn-primary" data-pl="Generuj" data-en="Generate">Generuj</button>
+            <button type="button" id="btnCopyPass" class="btn btn-secondary" data-pl="Kopiuj" data-en="Copy">Kopiuj</button>
+            <button type="button" id="btnGenPass5" class="btn btn-secondary" data-pl="Generuj 5" data-en="Generate 5">Generuj 5</button>
           </div>
 
           <div class="sub-box">
             <div class="field">
-              <label for="passLength"><span data-pl="Długość hasła" data-en="Password length">Długość hasła</span>: <b id="passLengthVal" style="color:var(--text);">16</b></label>
+              <label for="passLength"><span data-pl="Długość" data-en="Length">Długość</span>: <b id="passLengthVal" style="color:var(--text);">16</b></label>
               <div class="range-wrap">
-                <span style="font-size:0.8rem;color:var(--text-muted);">8</span>
+                <span style="font-size:0.78rem;color:var(--text-muted);">8</span>
                 <input id="passLength" type="range" min="8" max="64" value="16" />
-                <span style="font-size:0.8rem;color:var(--text-muted);">64</span>
+                <span style="font-size:0.78rem;color:var(--text-muted);">64</span>
               </div>
             </div>
 
             <div class="toggles-grid">
               <label class="toggle-card">
-                <span class="toggle-title" data-pl="Duże litery (A–Z)" data-en="Uppercase (A–Z)">Duże litery (A–Z)</span>
+                <span class="toggle-title" data-pl="Wielkie litery (A–Z)" data-en="Uppercase (A–Z)">Wielkie litery (A–Z)</span>
                 <span class="switch"><input type="checkbox" id="passUpper" checked /><span class="slider"></span></span>
               </label>
               <label class="toggle-card">
@@ -972,11 +978,11 @@
                 <span class="switch"><input type="checkbox" id="passDigits" checked /><span class="slider"></span></span>
               </label>
               <label class="toggle-card">
-                <span class="toggle-title" data-pl="Znaki specjalne (!@#)" data-en="Symbols (!@#)">Znaki specjalne (!@#)</span>
+                <span class="toggle-title" data-pl="Symbole (!@#)" data-en="Symbols (!@#)">Symbole (!@#)</span>
                 <span class="switch"><input type="checkbox" id="passSymbols" checked /><span class="slider"></span></span>
               </label>
               <label class="toggle-card">
-                <span class="toggle-title" data-pl="Bez mylących (0, O, 1, l)" data-en="No ambiguous (0, O, 1, l)">Bez mylących (0, O, 1, l)</span>
+                <span class="toggle-title" data-pl="Pomiń podobne (0, O, 1, l)" data-en="Exclude similar (0, O, 1, l)">Pomiń podobne (0, O, 1, l)</span>
                 <span class="switch"><input type="checkbox" id="passNoAmbig" /><span class="slider"></span></span>
               </label>
             </div>
@@ -985,42 +991,40 @@
           <div class="history-list" id="passMultiList"></div>
         </section>
 
-        <!-- 9. SZYBKI DECYDENT (SEKCJA DODATKOWA) -->
+        <!-- 10. SZYBKI WYBÓR -->
         <section id="tool-decider" class="tool-section">
           <div class="tool-head">
             <div>
-              <h2 class="tool-title" data-pl="Szybki decydent" data-en="Quick Decider">Szybki decydent</h2>
-              <p class="tool-desc" data-pl="Nie wiesz co wybrać? Rzuć szybkie Tak/Nie albo wrzuć opcje z listy." data-en="Can't decide? Get a quick Yes/No or pick randomly from your list.">Nie wiesz co wybrać? Rzuć szybkie Tak/Nie albo wrzuć opcje z listy.</p>
+              <h2 class="tool-title" data-pl="Szybki wybór" data-en="Quick Decider">Szybki wybór</h2>
+              <p class="tool-desc" data-pl="Losowanie odpowiedzi Tak/Nie lub wybór losowej pozycji z listy." data-en="Random Yes/No decision or single pick from a custom list.">Losowanie odpowiedzi Tak/Nie lub wybór losowej pozycji z listy.</p>
             </div>
             <div class="seg-control">
               <button type="button" class="seg-btn active" data-dec-tab="yn" data-pl="Tak / Nie" data-en="Yes / No">Tak / Nie</button>
-              <button type="button" class="seg-btn" data-dec-tab="list" data-pl="Wybór z listy" data-en="Pick from list">Wybór z listy</button>
+              <button type="button" class="seg-btn" data-dec-tab="list" data-pl="Z listy" data-en="From list">Z listy</button>
             </div>
           </div>
 
-          <!-- TAK / NIE -->
           <div id="decYnPane" style="display:flex;flex-direction:column;gap:14px;">
             <div class="field">
               <label for="decQuestion" data-pl="Pytanie (opcjonalnie)" data-en="Question (optional)">Pytanie (opcjonalnie)</label>
-              <input id="decQuestion" type="text" class="input" data-ph-pl="np. Czy zamawiamy dzisiaj pizzę?" data-ph-en="e.g. Should we order pizza tonight?" placeholder="np. Czy zamawiamy dzisiaj pizzę?" />
+              <input id="decQuestion" type="text" class="input" data-ph-pl="Wpisz pytanie..." data-ph-en="Enter a question..." placeholder="Wpisz pytanie..." />
             </div>
-            <button type="button" id="btnDecYn" class="btn btn-primary" style="align-self:flex-start;" data-pl="Zdecyduj (Tak / Nie)" data-en="Decide (Yes / No)">Zdecyduj (Tak / Nie)</button>
+            <button type="button" id="btnDecYn" class="btn btn-primary" style="align-self:flex-start;" data-pl="Losuj odpowiedź" data-en="Decide">Losuj odpowiedź</button>
             <div class="result-stage" id="decYnStage">
               <div id="decYnResult" style="font-size:1.8rem;font-weight:700;">?</div>
-              <div id="decYnSub" style="font-size:0.88rem;color:var(--text-secondary);"></div>
+              <div id="decYnSub" style="font-size:0.86rem;color:var(--text-secondary);"></div>
             </div>
           </div>
 
-          <!-- WYBÓR Z LISTY -->
           <div id="decListPane" style="display:none;flex-direction:column;gap:14px;">
             <div class="btn-row">
-              <input id="decOptionInput" type="text" class="input" style="flex:1;min-width:180px;" data-ph-pl="Wpisz opcję i kliknij Dodaj..." data-ph-en="Enter an option and click Add..." placeholder="Wpisz opcję i kliknij Dodaj..." />
+              <input id="decOptionInput" type="text" class="input" style="flex:1;min-width:180px;" data-ph-pl="Dodaj opcję..." data-ph-en="Add option..." placeholder="Dodaj opcję..." />
               <button type="button" id="btnDecAddOpt" class="btn btn-primary" data-pl="Dodaj" data-en="Add">Dodaj</button>
             </div>
 
             <div class="btn-row">
-              <button type="button" class="btn btn-secondary btn-sm" data-dec-preset="food" data-pl="Preset: Co jemy?" data-en="Preset: Food">Preset: Co jemy?</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-dec-preset="night" data-pl="Preset: Co robimy?" data-en="Preset: Activity">Preset: Co robimy?</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-dec-preset="food" data-pl="Szablon: Jedzenie" data-en="Template: Food">Szablon: Jedzenie</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-dec-preset="night" data-pl="Szablon: Wieczór" data-en="Template: Evening">Szablon: Wieczór</button>
               <button type="button" id="btnDecClearOpt" class="btn btn-danger btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
             </div>
 
@@ -1028,13 +1032,12 @@
 
             <label class="toggle-card">
               <span class="toggle-text">
-                <span class="toggle-title" data-pl="Usuń wylosowaną opcję z listy" data-en="Remove picked option">Usuń wylosowaną opcję z listy</span>
-                <span class="toggle-sub" data-pl="Przydatne przy losowaniu kolejności" data-en="Useful for drawing order">Przydatne przy losowaniu kolejności</span>
+                <span class="toggle-title" data-pl="Usuń wylosowaną opcję" data-en="Remove picked option">Usuń wylosowaną opcję</span>
               </span>
               <span class="switch"><input type="checkbox" id="decRemovePicked" /><span class="slider"></span></span>
             </label>
 
-            <button type="button" id="btnDecPickOpt" class="btn btn-primary" style="align-self:flex-start;" data-pl="Wybierz losowo" data-en="Pick randomly">Wybierz losowo</button>
+            <button type="button" id="btnDecPickOpt" class="btn btn-primary" style="align-self:flex-start;" data-pl="Wylosuj" data-en="Pick">Wylosuj</button>
 
             <div class="result-stage" id="decListStage">
               <div id="decListResult" style="font-size:1.3rem;font-weight:700;">—</div>
@@ -1046,12 +1049,12 @@
     </div>
   </div>
 
-  <!-- MODAL FORMULARZA GOOGLE (PLAYLISTY / UTWORY) -->
+  <!-- MODAL ZGŁOSZEŃ -->
   <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="formModalTitle" style="font-size:1.05rem;font-weight:600;">Zgłoszenie</h3>
-        <button type="button" id="btnCloseFormModal" class="btn btn-secondary btn-sm">✕</button>
+        <h3 id="formModalTitle" style="font-size:1.02rem;font-weight:600;">Zgłoszenie</h3>
+        <button type="button" id="btnCloseFormModal" class="btn btn-secondary btn-sm" aria-label="Zamknij">✕</button>
       </div>
       <div id="formModalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
     </div>
@@ -1064,15 +1067,15 @@
   </footer>
 
   <script src="playlisty-config.js" defer onerror="window.__mecepyScriptErr('playlisty-config.js')"></script>
-  <script src="core.js" defer onerror="window.__mecepyScriptErr('core.js')"></script>
-  <script src="narzedzia-imprezowe.js" defer onerror="window.__mecepyScriptErr('narzedzia-imprezowe.js')"></script>
-  <script src="kolo-fortuny.js" defer onerror="window.__mecepyScriptErr('kolo-fortuny.js')"></script>
-  <script src="narzedzia-dodatkowe.js" defer onerror="window.__mecepyScriptErr('narzedzia-dodatkowe.js')"></script>
+  <script src="core.js?v=3" defer onerror="window.__mecepyScriptErr('core.js')"></script>
+  <script src="narzedzia-imprezowe.js?v=3" defer onerror="window.__mecepyScriptErr('narzedzia-imprezowe.js')"></script>
+  <script src="kolo-fortuny.js?v=3" defer onerror="window.__mecepyScriptErr('kolo-fortuny.js')"></script>
+  <script src="narzedzia-dodatkowe.js?v=3" defer onerror="window.__mecepyScriptErr('narzedzia-dodatkowe.js')"></script>
   <script src="/motywy.js" defer onerror="window.__mecepyScriptErr('motywy.js')"></script>
   <script src="/licencja.js?v=2" defer onerror="window.__mecepyScriptErr('licencja.js')"></script>
   <script src="/regulamin.js?v=2" defer onerror="window.__mecepyScriptErr('regulamin.js')"></script>
 
-  <!-- WARSTWA 2: Strażnik częściowego blokowania lokalnych skryptów i localStorage -->
+  <!-- WARSTWA 2: Strażnik lokalnych skryptów i localStorage -->
   <script>
     (function () {
       'use strict';
@@ -1131,27 +1134,27 @@
 
         var storageNote = storageBlocked
           ? (isEn
-              ? '<p class="mecepy-guard-text"><strong>Browser storage (localStorage) is also blocked</strong>, which prevents saving settings and terms acceptance.</p>'
-              : '<p class="mecepy-guard-text"><strong>Zablokowano również pamięć przeglądarki (localStorage)</strong>, przez co nie można zapisać ustawień ani akceptacji regulaminu.</p>')
+              ? '<p class="mecepy-guard-text"><strong>Browser storage (localStorage) is blocked</strong>, preventing settings and terms from being saved.</p>'
+              : '<p class="mecepy-guard-text"><strong>Pamięć przeglądarki (localStorage) jest zablokowana</strong>, co uniemożliwia zapisanie ustawień i akceptacji regulaminu.</p>')
           : '';
 
         backdrop.innerHTML =
           '<div class="mecepy-guard-box">' +
-            '<span class="mecepy-guard-badge">' + (isEn ? 'Script blocker detected' : 'Wykryto bloker skryptów') + '</span>' +
-            '<h2 class="mecepy-guard-title">' + (isEn ? 'Disable your script blocker to continue' : 'Wyłącz bloker skryptów, aby korzystać z Narzędzi') + '</h2>' +
+            '<span class="mecepy-guard-badge">' + (isEn ? 'Script blocker detected' : 'Wykryto blokadę skryptów') + '</span>' +
+            '<h2 class="mecepy-guard-title">' + (isEn ? 'Allow scripts to continue' : 'Odblokuj skrypty, aby kontynuować') + '</h2>' +
             '<p class="mecepy-guard-text">' + (isEn
-              ? 'Required scripts on <strong>mecepy.github.io</strong> were blocked. This site contains <strong>no ads</strong>, but its scripts are required for the tools to work properly. Your terms acceptance has been reset.'
-              : 'Wymagane skrypty na <strong>mecepy.github.io</strong> zostały zablokowane. Strona <strong>nie zawiera reklam</strong>, ale skrypty są niezbędne do działania narzędzi. Akceptacja regulaminu została zresetowana.'
+              ? 'Required scripts on <strong>mecepy.github.io</strong> were blocked. This site contains <strong>no ads</strong> — scripts are required for tools to function. Terms acceptance has been reset.'
+              : 'Wymagane skrypty w domenie <strong>mecepy.github.io</strong> zostały zablokowane. Witryna <strong>nie wyświetla reklam</strong> — skrypty są niezbędne do działania narzędzi. Akceptacja regulaminu została zresetowana.'
             ) + '</p>' +
             filesHtml +
             storageNote +
             '<p class="mecepy-guard-text">' + (isEn
-              ? 'Add <strong>mecepy.github.io</strong> to your script blocker exceptions, reload the page, and accept the terms again.'
-              : 'Dodaj <strong>mecepy.github.io</strong> do wyjątków blokera skryptów, odśwież stronę i zaakceptuj regulamin ponownie.'
+              ? 'Add <strong>mecepy.github.io</strong> to your script blocker exceptions, then reload the page.'
+              : 'Dodaj <strong>mecepy.github.io</strong> do wyjątków blokera skryptów, a następnie odśwież stronę.'
             ) + '</p>' +
             '<div class="mecepy-guard-actions">' +
-              '<button type="button" id="btnMecepyGuardExit" class="mecepy-guard-btn mecepy-guard-secondary">' + (isEn ? 'Leave site' : 'Wyjdź ze strony') + '</button>' +
-              '<button type="button" id="btnMecepyGuardReload" class="mecepy-guard-btn mecepy-guard-primary">' + (isEn ? 'Blocker disabled — reload' : 'Wyłączyłem bloker — odśwież') + '</button>' +
+              '<button type="button" id="btnMecepyGuardExit" class="mecepy-guard-btn mecepy-guard-secondary">' + (isEn ? 'Leave site' : 'Opuść stronę') + '</button>' +
+              '<button type="button" id="btnMecepyGuardReload" class="mecepy-guard-btn mecepy-guard-primary">' + (isEn ? 'Reload page' : 'Odśwież stronę') + '</button>' +
             '</div>' +
           '</div>';
 
