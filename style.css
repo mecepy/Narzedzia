@@ -157,13 +157,15 @@ body {
   color: var(--text-secondary);
 }
 
-/* Układ główny: Lewy panel kategorii + Prawy obszar roboczy */
+/* Układ główny: Lewy panel kategorii + Prawy obszar roboczy (minmax(0, 1fr) blokuje rozpychanie siatki) */
 .workspace-layout {
   display: grid;
-  grid-template-columns: 268px 1fr;
+  grid-template-columns: 268px minmax(0, 1fr);
   gap: 22px;
   align-items: start;
   flex: 1;
+  width: 100%;
+  max-width: 100%;
 }
 
 .panel {
@@ -173,6 +175,8 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 22px;
+  min-width: 0;
+  max-width: 100%;
   animation: fadeUp 0.55s var(--ease) both;
 }
 
@@ -207,6 +211,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .tool-nav-btn {
@@ -245,6 +250,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .tool-nav-icon {
@@ -276,6 +282,8 @@ body {
   display: none;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tool-section.active {
@@ -308,13 +316,13 @@ body {
 /* Siatki i pola formularzy */
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
 .form-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -322,6 +330,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .field label {
@@ -351,6 +360,13 @@ body {
   border-color: var(--border-hover);
 }
 
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .textarea {
   resize: vertical;
   min-height: 78px;
@@ -374,6 +390,7 @@ body {
   border: 1px solid var(--border);
   cursor: pointer;
   user-select: none;
+  min-width: 0;
 }
 
 .toggle-card:hover {
@@ -383,6 +400,7 @@ body {
 .toggle-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .toggle-title {
@@ -523,6 +541,7 @@ input[type="range"] {
   border-radius: var(--radius-sm);
   padding: 3px;
   gap: 3px;
+  max-width: 100%;
 }
 
 .seg-btn {
@@ -535,10 +554,11 @@ input[type="range"] {
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), opacity 0.2s ease;
 }
 
-.seg-btn:hover { color: var(--text-secondary); }
+.seg-btn:hover:not(:disabled) { color: var(--text-secondary); }
+.seg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .seg-btn.active {
   background: rgba(255, 255, 255, 0.11);
@@ -628,6 +648,8 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Lista osób */
@@ -693,7 +715,8 @@ input[type="range"] {
   padding: 2px 4px;
 }
 
-.icon-x:hover { color: var(--danger); }
+.icon-x:hover:not(:disabled) { color: var(--danger); }
+.icon-x:disabled { opacity: 0.35; cursor: not-allowed; }
 
 /* Drużyny */
 .teams-grid {
@@ -956,7 +979,7 @@ input[type="range"] {
 /* Playlisty imprezowe */
 .playlist-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -1060,14 +1083,17 @@ input[type="range"] {
 }
 
 /* =========================================================================
-   KOŁO FORTUNY (4 TRYBY LOSOWANIA + WAGI + .TXT + SILNA INTEGRACJA MOTYWÓW)
+   KOŁO FORTUNY (4 TRYBY LOSOWANIA + BLOKADA PODCZAS KRĘCENIA + MOTYWY)
    ========================================================================= */
 .wheel-stage {
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-radius: var(--radius-md);
   border: 1px solid var(--season-border, var(--border));
   background: radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.055), rgba(8, 9, 13, 0.92) 78%);
-  padding: 24px 18px 20px;
+  padding: 20px 18px 20px;
   min-height: 360px;
   display: flex;
   flex-direction: column;
@@ -1075,6 +1101,7 @@ input[type="range"] {
   justify-content: center;
   gap: 16px;
   overflow: hidden;
+  contain: layout paint;
   transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.35s var(--ease);
 }
 
@@ -1097,15 +1124,16 @@ input[type="range"] {
   pointer-events: none;
 }
 
+/* Etykieta motywu w osobnym wierszu u góry sceny — nigdy nie zasłania koła ani kart */
 .wheel-theme-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+  position: relative;
   z-index: 4;
+  order: -1;
+  align-self: center;
   display: none;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: rgba(8, 9, 14, 0.78);
   border: 1px solid var(--season-border, var(--border));
@@ -1116,11 +1144,24 @@ input[type="range"] {
   backdrop-filter: blur(8px);
 }
 
+/* Blokada wizualna kontrolek podczas trwania animacji losowania */
+#tool-wheel.wheel-spinning .wheel-lockable {
+  opacity: 0.52;
+  pointer-events: none;
+  user-select: none;
+}
+
+#tool-wheel.wheel-spinning .wheel-center-btn {
+  pointer-events: none;
+  opacity: 0.82;
+}
+
 /* Tryb 1: Klasyczne Koło */
 .wheel-canvas-wrap {
   position: relative;
   z-index: 2;
-  width: min(365px, 100%);
+  width: min(355px, 100%);
+  max-width: 100%;
   aspect-ratio: 1;
   display: flex;
   align-items: center;
@@ -1173,25 +1214,28 @@ input[type="range"] {
   display: grid;
   place-items: center;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
-  transition: transform 0.16s var(--ease), box-shadow 0.2s ease;
+  transition: transform 0.16s var(--ease), box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
-.wheel-center-btn:hover {
+.wheel-center-btn:hover:not(:disabled) {
   transform: translate(-50%, -50%) scale(1.08);
   box-shadow: 0 0 24px -4px var(--season-accent, rgba(255, 255, 255, 0.5));
 }
 
-.wheel-center-btn:active {
+.wheel-center-btn:active:not(:disabled) {
   transform: translate(-50%, -50%) scale(0.95);
 }
 
-/* Tryb 2: Skrzynka CS (Case Opening) */
+/* Tryb 2: Skrzynka CS (Case Opening) — tor jest position: absolute, więc nigdy nie rozpycha ekranu */
 .wheel-cs-viewport {
   position: relative;
   z-index: 2;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 162px;
   overflow: hidden;
+  contain: layout paint;
   border-radius: 12px;
   background: linear-gradient(180deg, rgba(10, 12, 18, 0.94), rgba(18, 21, 30, 0.94));
   border: 1px solid var(--season-border, rgba(255, 255, 255, 0.15));
@@ -1204,7 +1248,7 @@ input[type="range"] {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 64px;
+  width: 56px;
   z-index: 3;
   pointer-events: none;
 }
@@ -1253,11 +1297,15 @@ input[type="range"] {
 }
 
 .wheel-cs-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
-  height: 100%;
-  padding: 14px 0;
+  padding: 14px 8px;
   will-change: transform;
 }
 
@@ -1326,7 +1374,7 @@ input[type="range"] {
 }
 
 .wheel-cs-card.is-winner {
-  transform: scale(1.06);
+  transform: scale(1.05);
   border-color: var(--card-col, #fbbf24);
   box-shadow: 0 0 26px -4px var(--card-col, #fbbf24);
   z-index: 2;
@@ -1337,8 +1385,11 @@ input[type="range"] {
   position: relative;
   z-index: 2;
   width: min(420px, 100%);
+  max-width: 100%;
+  min-width: 0;
   height: 270px;
   overflow: hidden;
+  contain: layout paint;
   border-radius: 12px;
   background: rgba(9, 11, 17, 0.94);
   border: 1px solid var(--season-border, rgba(255, 255, 255, 0.16));
@@ -1381,6 +1432,10 @@ input[type="range"] {
 }
 
 .wheel-slot-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   will-change: transform;
@@ -1388,6 +1443,7 @@ input[type="range"] {
 
 .wheel-slot-row {
   height: 54px;
+  flex: 0 0 54px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1421,12 +1477,15 @@ input[type="range"] {
   position: relative;
   z-index: 2;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .wheel-grid-arena {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
   gap: 10px;
+  width: 100%;
 }
 
 .wheel-grid-tile {
@@ -1442,6 +1501,7 @@ input[type="range"] {
   color: var(--text-secondary);
   font-size: 0.86rem;
   font-weight: 600;
+  min-width: 0;
   transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
@@ -1465,6 +1525,7 @@ input[type="range"] {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .wheel-grid-tile.is-lit {
@@ -1479,7 +1540,7 @@ input[type="range"] {
   background: rgba(255, 255, 255, 0.16);
   border-color: var(--tile-col, #fbbf24);
   color: #ffffff;
-  transform: scale(1.06);
+  transform: scale(1.05);
   box-shadow: 0 0 30px -4px var(--tile-col, #fbbf24);
   animation: popLand 0.38s var(--ease);
 }
@@ -1502,6 +1563,7 @@ input[type="range"] {
   gap: 8px;
   margin-top: 4px;
   text-align: center;
+  max-width: 100%;
 }
 
 .wheel-result-banner.show {
@@ -1552,6 +1614,7 @@ input[type="range"] {
   border-radius: var(--radius-sm);
   background: var(--input-bg);
   border: 1px solid var(--border);
+  min-width: 0;
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
 
@@ -1573,7 +1636,7 @@ input[type="range"] {
 
 .wheel-text-inp {
   flex: 1;
-  min-width: 120px;
+  min-width: 100px;
   padding: 7px 10px;
   font-size: 0.86rem;
 }
@@ -1808,7 +1871,7 @@ input[type="range"] {
 /* Responsywność */
 @media (max-width: 920px) {
   .workspace-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {
@@ -1817,12 +1880,12 @@ input[type="range"] {
 
   .nav-group-items {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
   .playlist-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1831,13 +1894,13 @@ input[type="range"] {
   .page-wrap { padding: 12px 16px 32px; gap: 16px; }
   .site-header { padding: 18px 16px; }
   .panel { padding: 16px; }
-  .form-grid, .form-grid-2 { grid-template-columns: 1fr; }
-  .nav-group-items { grid-template-columns: 1fr 1fr; }
+  .form-grid, .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .nav-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tool-nav-btn { font-size: 0.82rem; padding: 9px 10px; }
-  .wheel-stage { padding: 20px 12px 16px; min-height: 310px; }
+  .wheel-stage { padding: 18px 12px 16px; min-height: 300px; }
   .wheel-item-row { flex-wrap: wrap; }
   .wheel-weight-wrap { width: 100%; justify-content: space-between; }
-  .wheel-grid-arena { grid-template-columns: repeat(2, 1fr); }
+  .wheel-grid-arena { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
