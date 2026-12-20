@@ -236,7 +236,7 @@ body {
 
 .tool-nav-btn.active {
   background: rgba(255, 255, 255, 0.08);
-  border-color: var(--border-hover);
+  border-color: var(--season-border, var(--border-hover));
   color: var(--text);
   font-weight: 600;
 }
@@ -431,8 +431,8 @@ body {
 }
 
 .switch input:checked + .slider {
-  background: var(--text);
-  border-color: var(--text);
+  background: var(--season-accent, var(--text));
+  border-color: var(--season-accent, var(--text));
 }
 
 .switch input:checked + .slider::before {
@@ -517,6 +517,7 @@ input[type="range"] {
 /* Przełączniki segmentowe */
 .seg-control {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -537,12 +538,14 @@ input[type="range"] {
   transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
 
+.seg-btn:hover { color: var(--text-secondary); }
+
 .seg-btn.active {
   background: rgba(255, 255, 255, 0.11);
   color: var(--text);
 }
 
-/* Scena wyników losowania (imprezowa, ale elegancka) */
+/* Scena wyników losowania */
 .result-stage {
   background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05), rgba(8, 9, 12, 0.85) 75%);
   border: 1px solid var(--border);
@@ -1056,6 +1059,610 @@ input[type="range"] {
   color: var(--text);
 }
 
+/* =========================================================================
+   KOŁO FORTUNY (4 TRYBY LOSOWANIA + WAGI + .TXT + SILNA INTEGRACJA MOTYWÓW)
+   ========================================================================= */
+.wheel-stage {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--season-border, var(--border));
+  background: radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.055), rgba(8, 9, 13, 0.92) 78%);
+  padding: 24px 18px 20px;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.35s var(--ease);
+}
+
+.wheel-stage.rolling {
+  border-color: var(--season-accent, rgba(255, 255, 255, 0.38));
+  box-shadow: inset 0 0 42px rgba(255, 255, 255, 0.04), 0 0 36px -18px var(--season-accent, rgba(255, 255, 255, 0.25));
+}
+
+.wheel-stage.landed {
+  border-color: var(--season-accent, rgba(255, 255, 255, 0.55));
+  box-shadow: 0 0 44px -14px var(--season-accent, rgba(255, 255, 255, 0.4));
+}
+
+.wheel-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.wheel-theme-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 9, 14, 0.78);
+  border: 1px solid var(--season-border, var(--border));
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+/* Tryb 1: Klasyczne Koło */
+.wheel-canvas-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(365px, 100%);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wheelCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-origin: 50% 0%;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 26px solid var(--season-accent, #f3f4f6);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+}
+
+.wheel-pointer.kick {
+  animation: wheelPointerKick 0.11s ease-out;
+}
+
+.wheel-center-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #11131a;
+  border: 3px solid rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+  transition: transform 0.16s var(--ease), box-shadow 0.2s ease;
+}
+
+.wheel-center-btn:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 0 24px -4px var(--season-accent, rgba(255, 255, 255, 0.5));
+}
+
+.wheel-center-btn:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+/* Tryb 2: Skrzynka CS (Case Opening) */
+.wheel-cs-viewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 162px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.94), rgba(18, 21, 30, 0.94));
+  border: 1px solid var(--season-border, rgba(255, 255, 255, 0.15));
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
+}
+
+.wheel-cs-viewport::before,
+.wheel-cs-viewport::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 64px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.wheel-cs-viewport::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(8, 9, 13, 0.95), transparent);
+}
+
+.wheel-cs-viewport::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(8, 9, 13, 0.95), transparent);
+}
+
+.wheel-cs-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  background: var(--season-accent, #fbbf24);
+  box-shadow: 0 0 14px var(--season-accent, #fbbf24);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wheel-cs-marker::before,
+.wheel-cs-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+}
+
+.wheel-cs-marker::before {
+  top: 0;
+  border-top: 9px solid var(--season-accent, #fbbf24);
+}
+
+.wheel-cs-marker::after {
+  bottom: 0;
+  border-bottom: 9px solid var(--season-accent, #fbbf24);
+}
+
+.wheel-cs-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 14px 0;
+  will-change: transform;
+}
+
+.wheel-cs-card {
+  position: relative;
+  flex: 0 0 136px;
+  width: 136px;
+  height: 126px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(14, 16, 23, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--card-col, #3b82f6);
+  padding: 12px 10px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  overflow: hidden;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+}
+
+.wheel-cs-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 85%, var(--card-col, #3b82f6), transparent 72%);
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.wheel-cs-card-name {
+  position: relative;
+  z-index: 1;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wheel-cs-card-odds {
+  position: relative;
+  z-index: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  color: rgba(248, 250, 252, 0.75);
+  background: rgba(0, 0, 0, 0.45);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.wheel-cs-card-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: var(--card-col, #3b82f6);
+  box-shadow: 0 0 12px var(--card-col, #3b82f6);
+}
+
+.wheel-cs-card.is-winner {
+  transform: scale(1.06);
+  border-color: var(--card-col, #fbbf24);
+  box-shadow: 0 0 26px -4px var(--card-col, #fbbf24);
+  z-index: 2;
+}
+
+/* Tryb 3: Bęben (Slot Machine) */
+.wheel-slot-viewport {
+  position: relative;
+  z-index: 2;
+  width: min(420px, 100%);
+  height: 270px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(9, 11, 17, 0.94);
+  border: 1px solid var(--season-border, rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
+}
+
+.wheel-slot-viewport::before,
+.wheel-slot-viewport::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 82px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.wheel-slot-viewport::before {
+  top: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 13, 0.96), transparent);
+}
+
+.wheel-slot-viewport::after {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(8, 9, 13, 0.96), transparent);
+}
+
+.wheel-slot-window {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 108px;
+  height: 54px;
+  border-radius: 9px;
+  border: 2px solid var(--season-accent, rgba(255, 255, 255, 0.55));
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 22px -8px var(--season-accent, rgba(255, 255, 255, 0.45));
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wheel-slot-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.wheel-slot-row {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wheel-slot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--row-col, #38bdf8);
+  box-shadow: 0 0 10px var(--row-col, #38bdf8);
+  flex-shrink: 0;
+}
+
+.wheel-slot-row.is-winner {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+
+/* Tryb 4: Siatka Świetlna (Spotlight Grid) */
+.wheel-grid-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.wheel-grid-arena {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.wheel-grid-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 12px;
+  border-radius: 10px;
+  background: rgba(12, 14, 21, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid var(--tile-col, #38bdf8);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.wheel-grid-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tile-col, #38bdf8);
+  flex-shrink: 0;
+}
+
+.wheel-grid-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wheel-grid-pct {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.wheel-grid-tile.is-lit {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: var(--tile-col, #ffffff);
+  color: #ffffff;
+  transform: scale(1.03);
+  box-shadow: 0 0 22px -6px var(--tile-col, #ffffff);
+}
+
+.wheel-grid-tile.is-winner {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--tile-col, #fbbf24);
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 0 30px -4px var(--tile-col, #fbbf24);
+  animation: popLand 0.38s var(--ease);
+}
+
+.wheel-empty-msg {
+  width: 100%;
+  text-align: center;
+  padding: 40px 16px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* Baner wyniku */
+.wheel-result-banner {
+  position: relative;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.wheel-result-banner.show {
+  display: flex;
+  animation: popLand 0.35s var(--ease);
+}
+
+.wheel-result-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.wheel-result-value {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: rgba(10, 12, 18, 0.9);
+  border: 2px solid var(--season-accent, #ffffff);
+  font-size: clamp(1.18rem, 2.8vw, 1.65rem);
+  font-weight: 700;
+  color: var(--text);
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.wheel-result-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Edytor pól koła */
+.wheel-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.wheel-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.wheel-item-row.is-removed {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.wheel-color-inp {
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wheel-text-inp {
+  flex: 1;
+  min-width: 120px;
+  padding: 7px 10px;
+  font-size: 0.86rem;
+}
+
+.wheel-weight-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wheel-weight-inp {
+  width: 68px;
+  padding: 7px 8px;
+  font-size: 0.84rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-pct-badge {
+  min-width: 48px;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/* Motywy sezonowe na scenie Koła Fortuny */
+.wheel-stage[data-wheel-theme="swieta"] {
+  background: radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.24), rgba(11, 27, 21, 0.94) 72%);
+  border-color: rgba(253, 224, 71, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 38px -18px rgba(248, 113, 113, 0.55);
+}
+
+.wheel-stage[data-wheel-theme="sylwester"] {
+  background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.24), rgba(15, 13, 30, 0.95) 75%);
+  border-color: rgba(251, 191, 36, 0.5);
+  box-shadow: 0 0 42px -16px rgba(251, 191, 36, 0.55);
+}
+
+.wheel-stage[data-wheel-theme="halloween"] {
+  background: radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.26), rgba(22, 10, 34, 0.96) 75%);
+  border-color: rgba(249, 115, 22, 0.5);
+}
+
+.wheel-stage[data-wheel-theme="walentynki"] {
+  background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.24), rgba(26, 10, 20, 0.95) 75%);
+  border-color: rgba(251, 113, 133, 0.48);
+}
+
+.wheel-stage[data-wheel-theme="dzien-matrixa"] {
+  background: radial-gradient(circle at 50% 0%, rgba(0, 255, 65, 0.14), rgba(2, 10, 5, 0.96) 75%);
+  border-color: rgba(0, 255, 65, 0.5);
+}
+
+.wheel-stage[data-wheel-theme="dzien-bieli"] {
+  background: radial-gradient(circle at 50% 0%, #ffffff, #e2e8f0 85%);
+  border-color: rgba(15, 23, 42, 0.24);
+}
+.wheel-stage[data-wheel-theme="dzien-bieli"] .wheel-result-value {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.wheel-stage[data-wheel-theme="dzien-google"] {
+  background: #ffffff;
+  border: 2px solid #9ca3af;
+}
+.wheel-stage[data-wheel-theme="dzien-google"] .wheel-result-value {
+  background: #f8f9fa;
+  color: #000000;
+}
+
+.wheel-stage[data-wheel-theme="styl-gameboy"] {
+  background: linear-gradient(180deg, #1b4d1b, #0f380f);
+  border-color: #9bbc0f;
+}
+
+.wheel-stage[data-wheel-theme="styl-cyberpunk"] {
+  background: radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.2), rgba(24, 9, 44, 0.96) 74%);
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 0 38px -14px rgba(236, 72, 153, 0.55);
+}
+
+.wheel-stage[data-wheel-theme="styl-sakura"] {
+  background: radial-gradient(circle at 50% 0%, rgba(244, 114, 182, 0.22), rgba(28, 12, 24, 0.95) 75%);
+  border-color: rgba(244, 114, 182, 0.48);
+}
+
 /* Historia */
 .history-list {
   display: flex;
@@ -1192,6 +1799,12 @@ input[type="range"] {
   100% { transform: rotateY(1080deg) scale(1); }
 }
 
+@keyframes wheelPointerKick {
+  0% { transform: translateX(-50%) rotate(0deg); }
+  45% { transform: translateX(-50%) rotate(-18deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+
 /* Responsywność */
 @media (max-width: 920px) {
   .workspace-layout {
@@ -1221,6 +1834,10 @@ input[type="range"] {
   .form-grid, .form-grid-2 { grid-template-columns: 1fr; }
   .nav-group-items { grid-template-columns: 1fr 1fr; }
   .tool-nav-btn { font-size: 0.82rem; padding: 9px 10px; }
+  .wheel-stage { padding: 20px 12px 16px; min-height: 310px; }
+  .wheel-item-row { flex-wrap: wrap; }
+  .wheel-weight-wrap { width: 100%; justify-content: space-between; }
+  .wheel-grid-arena { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
