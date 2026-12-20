@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MECEPY — Narzędzia: Zaawansowane Koło Fortuny
+   MECEPY — Narzędzia: Zaawansowane Koło Fortuny (wersja poprawiona)
    Tryby: Koło Canvas, Skrzynka CS, Bęben (Slot), Siatka Świetlna (Spotlight)
    Integracja z /motywy.js (data-season), wagi/szanse, eliminacja, .txt / kod
    Plik: kolo-fortuny.js
@@ -350,9 +350,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // --- STAN APLIKACJI ---
+  // --- STAN APLIKACJI I ZARZĄDZANIE ANIMACJAMI ---
   let state = {
-    mode: 'wheel',          // 'wheel' | 'cs' | 'slot' | 'grid'
+    mode: 'wheel',
     removePicked: false,
     themeSync: true,
     sound: true,
@@ -369,10 +369,69 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   let isSpinning = false;
-  let currentRotation = 0; // radiany dla koła
+  let spinSessionId = 0;
+  let activeSpinRaf = null;
+  let activeSpinTimer = null;
+  let postWinTimer = null;
+  let pendingThemeRefresh = false;
+
+  let currentRotation = 0;
   let lastWinnerText = '';
   let lastThemeKey = '';
   let rimLightPhase = 0;
+
+  // --- BLOKADA KONTROLEK NA CZAS LOSOWANIA ---
+  function setSpinningLock(locked) {
+    isSpinning = locked;
+    section.classList.toggle('wheel-spinning', locked);
+
+    const disableList = [
+      btnSpin, wheelCenterBtn, btnShuffle, btnRestore, btnImportPeople,
+      presetSelect, btnLoadPreset,
+      chkRemove, chkThemeSync, chkAdvWeights, chkPropSlices,
+      inpNewText, inpNewColor, inpNewWeight, btnAddItem, btnToggleBulk,
+      btnBulkAdd, btnClearItems, btnRandomColors,
+      btnExportTxt, btnImportTxt, btnCopyCode, btnApplyCode
+    ];
+    disableList.forEach((el) => {
+      if (el) el.disabled = locked;
+    });
+
+    modeBtns.forEach((b) => { b.disabled = locked; });
+
+    if (itemsListEl) {
+      itemsListEl.querySelectorAll('input, button').forEach((el) => {
+        el.disabled = locked;
+      });
+    }
+  }
+
+  function clearPendingSpinJobs() {
+    if (activeSpinRaf !== null) {
+      cancelAnimationFrame(activeSpinRaf);
+      activeSpinRaf = null;
+    }
+    if (activeSpinTimer !== null) {
+      clearTimeout(activeSpinTimer);
+      activeSpinTimer = null;
+    }
+    if (postWinTimer !== null) {
+      clearTimeout(postWinTimer);
+      postWinTimer = null;
+    }
+  }
+
+  function abortSpin() {
+    if (!isSpinning && postWinTimer === null) return;
+    spinSessionId++;
+    clearPendingSpinJobs();
+    wheelStage.classList.remove('rolling');
+    setSpinningLock(false);
+    if (pendingThemeRefresh) {
+      pendingThemeRefresh = false;
+      renderAllVisuals(true);
+    }
+  }
 
   // --- AUDIO (WEB AUDIO API) ---
   let audioCtx = null;
@@ -387,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function playTick(pitch = 680, dur = 0.032, wave = 'triangle', vol = 0.06) {
+  function playTick(pitch = 680, dur = 0.032, wave = 'triangle', vol = 0.055) {
     const ac = getAudio();
     if (!ac) return;
     try {
@@ -411,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ac) return;
     const notes = seasonKey === 'halloween'
       ? [[293.7, 0, 0.14], [311.1, 0.13, 0.14], [293.7, 0.26, 0.18], [220, 0.42, 0.28]]
-      : seasonKey === 'dzien-matrixa' || seasonKey === 'styl-gameboy'
+      : (seasonKey === 'dzien-matrixa' || seasonKey === 'styl-gameboy')
       ? [[440, 0, 0.08], [554.4, 0.08, 0.08], [659.3, 0.16, 0.08], [880, 0.24, 0.22]]
       : [[523.2, 0, 0.1], [659.3, 0.09, 0.1], [784, 0.18, 0.12], [1046.5, 0.3, 0.28]];
     const wave = (seasonKey === 'styl-gameboy' || seasonKey === 'dzien-matrixa') ? 'square' : 'triangle';
@@ -468,25 +527,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!key || !state.themeSync) return null;
     if (SEASON_PROFILES[key]) return { key, ...SEASON_PROFILES[key] };
 
-    // Dynamiczny profil dla dowolnego z 200+ motywów w /motywy.js
     const cs = getComputedStyle(document.documentElement);
     const accent = (cs.getPropertyValue('--season-accent') || '').trim() || '#38bdf8';
-    const isHex = /^#[0-9a-fA-F]{3,6}$/.test(accent);
-    const base = isHex ? accent : '#38bdf8';
+    const base = /^#[0-9a-fA-F]{3,6}$/.test(accent) ? accent : '#38bdf8';
     const themeObj = window.MECEPY_THEMES && window.MECEPY_THEMES.THEMES && window.MECEPY_THEMES.THEMES[key];
 
     return {
       key,
       labelPL: themeObj ? (themeObj.menuPL || themeObj.pl.split(' • ')[0]) : Core.t('Motyw sezonowy', 'Seasonal Theme'),
       labelEN: themeObj ? (themeObj.menuEN || themeObj.en.split(' • ')[0]) : 'Seasonal Theme',
-      palette: [
-        base,
-        shadeHex(base, -35),
-        shadeHex(base, 22),
-        shadeHex(base, -55),
-        shadeHex(base, -18),
-        shadeHex(base, 36)
-      ],
+      palette: [base, shadeHex(base, -35), shadeHex(base, 22), shadeHex(base, -55), shadeHex(base, -18), shadeHex(base, 36)],
       rimLights: [base, '#ffffff'],
       hubBg: shadeHex(base, -72),
       hubBorder: base,
@@ -571,13 +621,33 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- EFEKTY WYGRANEJ NA CANVAS (FAJERWERKI / ŚNIEG / SERCA / KONFETTI) ---
   let fxParticles = [];
   let fxRaf = null;
+  let fxTimeouts = [];
+
+  function stopFxEffects() {
+    fxTimeouts.forEach((id) => clearTimeout(id));
+    fxTimeouts = [];
+    fxParticles = [];
+    if (fxRaf !== null) {
+      cancelAnimationFrame(fxRaf);
+      fxRaf = null;
+    }
+    if (fxCanvas) {
+      const ctx = fxCanvas.getContext('2d');
+      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    }
+  }
 
   function resizeFxCanvas() {
     if (!fxCanvas || !wheelStage) return;
     const rect = wheelStage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    fxCanvas.width = Math.max(10, Math.round(rect.width * dpr));
-    fxCanvas.height = Math.max(10, Math.round(rect.height * dpr));
+    const tw = Math.round(rect.width * dpr);
+    const th = Math.round(rect.height * dpr);
+    if (fxCanvas.width !== tw || fxCanvas.height !== th) {
+      fxCanvas.width = tw;
+      fxCanvas.height = th;
+    }
   }
 
   function triggerWinEffects(winnerColor) {
@@ -593,31 +663,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const colors = prof ? prof.palette : [winnerColor, '#fbbf24', '#38bdf8', '#f472b6', '#34d399', '#ffffff'];
 
     if (fxKind === 'fireworks') {
-      const spawns = [
-        [w * 0.25, h * 0.3],
-        [w * 0.75, h * 0.28],
-        [w * 0.5, h * 0.22]
-      ];
+      const spawns = [[w * 0.25, h * 0.3], [w * 0.75, h * 0.28], [w * 0.5, h * 0.22]];
       spawns.forEach(([bx, by], sIdx) => {
-        setTimeout(() => {
+        const tid = setTimeout(() => {
           const col = colors[sIdx % colors.length];
           for (let i = 0; i < 38; i++) {
             const ang = (Math.PI * 2 * i) / 38 + (Math.random() - 0.5) * 0.15;
             const spd = 1.6 + Math.random() * 4.4;
             fxParticles.push({
               x: bx, y: by,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd,
-              life: 1,
-              decay: 0.015 + Math.random() * 0.008,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              life: 1, decay: 0.015 + Math.random() * 0.008,
               size: 2.6 + Math.random() * 2,
               color: Math.random() > 0.35 ? col : '#fde047',
-              kind: 'spark',
-              rot: 0
+              kind: 'spark', rot: 0
             });
           }
           startFxLoop();
-        }, sIdx * 240);
+        }, sIdx * 230);
+        fxTimeouts.push(tid);
       });
     } else {
       const count = fxKind === 'hearts' ? 42 : 68;
@@ -625,12 +689,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const ang = Math.random() * Math.PI * 2;
         const spd = 2.2 + Math.random() * 5.8;
         fxParticles.push({
-          x: w / 2,
-          y: h * 0.42,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 2.6,
-          life: 1,
-          decay: 0.012 + Math.random() * 0.008,
+          x: w / 2, y: h * 0.42,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.6,
+          life: 1, decay: 0.012 + Math.random() * 0.008,
           size: fxKind === 'hearts' ? (5 + Math.random() * 4) : (4 + Math.random() * 4),
           color: colors[Math.floor(Math.random() * colors.length)],
           kind: fxKind === 'hearts' ? 'heart' : (fxKind === 'snowConfetti' && i % 3 === 0 ? 'snow' : 'rect'),
@@ -643,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function startFxLoop() {
-    if (fxRaf) return;
+    if (fxRaf !== null) return;
     const ctx = fxCanvas.getContext('2d');
     function loop() {
       if (!fxParticles.length) {
@@ -715,8 +776,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawWheelCanvas() {
     if (!wheelCanvas) return;
     const rect = wheelCanvas.getBoundingClientRect();
-    const size = Math.max(240, Math.min(390, Math.round(rect.width || 350)));
+    const measured = Math.round(rect.width);
+    const size = measured >= 120 ? Math.min(365, measured) : 340;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
     if (wheelCanvas.width !== Math.round(size * dpr) || wheelCanvas.height !== Math.round(size * dpr)) {
       wheelCanvas.width = Math.round(size * dpr);
       wheelCanvas.height = Math.round(size * dpr);
@@ -759,7 +822,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const slices = getWheelAngles(list);
-    // Kąt 0 = góra (-Math.PI / 2)
     const offsetBase = -Math.PI / 2 + currentRotation;
 
     slices.forEach((sl, idx) => {
@@ -775,7 +837,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = col;
       ctx.fill();
 
-      // Subtelny gradient głębi na każdym wycinku
       const grad = ctx.createRadialGradient(cx, cy, radius * 0.14, cx, cy, radius);
       grad.addColorStop(0, 'rgba(255,255,255,0.14)');
       grad.addColorStop(0.75, 'rgba(0,0,0,0)');
@@ -787,7 +848,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Etykieta tekstowa
       if (sl.span > 0.11) {
         const mid = (a0 + a1) / 2;
         ctx.translate(cx, cy);
@@ -799,7 +859,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
 
-        const maxChars = list.length > 12 ? 12 : 17;
+        const maxChars = list.length > 12 ? 12 : 16;
         let label = sl.item.text;
         if (label.length > maxChars) label = label.slice(0, maxChars - 1) + '…';
 
@@ -812,7 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     });
 
-    // Lampki / piny na obręczy zewnętrznej
+    // Lampki / piny na obręczy
     const pinCount = Math.max(12, Math.min(24, list.length * 2));
     for (let i = 0; i < pinCount; i++) {
       const ang = (i / pinCount) * Math.PI * 2 + currentRotation * 0.15;
@@ -834,7 +894,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     }
 
-    // Aktualizacja wskaźnika i środkowego guzika pod motyw
     if (wheelPointer) {
       wheelPointer.style.borderTopColor = prof ? prof.pointer : '#f3f4f6';
     }
@@ -846,12 +905,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- RENDEROWANIE WIDOKÓW CS / SLOT / GRID (PRZED LOSOWANIEM) ---
+  // --- WIDOKI IDLE DLA CS / SLOT / GRID ---
   function renderCsIdle() {
     if (!csTrack) return;
     const list = getActiveItems();
-    csTrack.style.transition = 'none';
-    csTrack.style.transform = 'translateX(0px)';
+    csTrack.style.transform = 'translate3d(0px, 0, 0)';
     if (!list.length) {
       csTrack.innerHTML = `<div class="wheel-empty-msg">${Core.t('Dodaj pola poniżej, aby otworzyć skrzynkę.', 'Add options below to open a case.')}</div>`;
       return;
@@ -877,8 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderSlotIdle() {
     if (!slotTrack) return;
     const list = getActiveItems();
-    slotTrack.style.transition = 'none';
-    slotTrack.style.transform = 'translateY(0px)';
+    slotTrack.style.transform = 'translate3d(0, 0px, 0)';
     if (!list.length) {
       slotTrack.innerHTML = `<div class="wheel-slot-row">${Core.t('Dodaj pola poniżej', 'Add options below')}</div>`;
       return;
@@ -928,8 +985,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    isSpinning = true;
-    btnSpin.disabled = true;
+    clearPendingSpinJobs();
+    stopFxEffects();
+
+    const mySession = ++spinSessionId;
+    setSpinningLock(true);
     wheelStage.classList.remove('landed');
     wheelStage.classList.add('rolling');
     resultBanner.classList.remove('show');
@@ -939,22 +999,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const winnerColor = getItemRenderColor(winner, winnerIdx);
     const winnerPct = getItemChancePct(winner, list);
 
-    if (state.mode === 'wheel') runWheelSpin(list, winnerIdx, winner, winnerColor, winnerPct);
-    else if (state.mode === 'cs') runCsSpin(list, winnerIdx, winner, winnerColor, winnerPct);
-    else if (state.mode === 'slot') runSlotSpin(list, winnerIdx, winner, winnerColor, winnerPct);
-    else runGridSpin(list, winnerIdx, winner, winnerColor, winnerPct);
+    if (state.mode === 'wheel') runWheelSpin(mySession, list, winnerIdx, winner, winnerColor, winnerPct);
+    else if (state.mode === 'cs') runCsSpin(mySession, list, winnerIdx, winner, winnerColor, winnerPct);
+    else if (state.mode === 'slot') runSlotSpin(mySession, list, winnerIdx, winner, winnerColor, winnerPct);
+    else runGridSpin(mySession, list, winnerIdx, winner, winnerColor, winnerPct);
   }
 
   // Tryb 1: Klasyczne Koło Fortuny
-  function runWheelSpin(list, winnerIdx, winner, winnerColor, winnerPct) {
+  function runWheelSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
     const slices = getWheelAngles(list);
     const targetSlice = slices[winnerIdx];
-    // Losowe miejsce wewnątrz zwycięskiego wycinka (z marginesem od krawędzi)
     const margin = Math.min(0.15, targetSlice.span * 0.18);
     const landAngleInWheel = targetSlice.start + margin + Math.random() * Math.max(0.01, targetSlice.span - margin * 2);
 
-    // Wskaźnik jest na górze (kąt 0 względem offsetBase). Aby landAngleInWheel znalazł się na górze:
-    // (currentRotation + landAngleInWheel) mod 2PI === 0 => targetMod = (2PI - landAngleInWheel) mod 2PI
     const twoPi = Math.PI * 2;
     const desiredMod = (twoPi - (landAngleInWheel % twoPi) + twoPi) % twoPi;
     const curMod = ((currentRotation % twoPi) + twoPi) % twoPi;
@@ -964,7 +1021,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const extraSpins = (5 + Math.floor(Math.random() * 3)) * twoPi;
     const startRot = currentRotation;
     const totalDelta = extraSpins + delta;
-    const duration = 4800;
+    const duration = 4600;
     const startTime = performance.now();
     let lastSliceIdx = -1;
 
@@ -977,8 +1034,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function animate(now) {
+      if (session !== spinSessionId) return;
       const t = Math.min(1, (now - startTime) / duration);
-      // Easing quintic out — płynne, ciężkie hamowanie koła
       const ease = 1 - Math.pow(1 - t, 4.3);
       currentRotation = startRot + totalDelta * ease;
 
@@ -995,23 +1052,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       drawWheelCanvas();
       if (t < 1) {
-        requestAnimationFrame(animate);
+        activeSpinRaf = requestAnimationFrame(animate);
       } else {
+        activeSpinRaf = null;
         currentRotation = ((currentRotation % twoPi) + twoPi) % twoPi;
         drawWheelCanvas();
-        finishSpin(winner, winnerColor, winnerPct);
+        finishSpin(session, winner, winnerColor, winnerPct);
       }
     }
-    requestAnimationFrame(animate);
+    activeSpinRaf = requestAnimationFrame(animate);
   }
 
-  // Tryb 2: Skrzynka CS (Case Opening)
-  function runCsSpin(list, winnerIdx, winner, winnerColor, winnerPct) {
-    const TOTAL_CARDS = 58;
-    const WIN_POS = 46;
-    const CARD_W = 136;
-    const GAP = 8;
-    const STEP = CARD_W + GAP;
+  // Tryb 2: Skrzynka CS (Case Opening — pozycja mierzona 1:1 z offsetLeft)
+  function runCsSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
+    const TOTAL_CARDS = 56;
+    const WIN_POS = 45;
 
     const strip = [];
     for (let i = 0; i < TOTAL_CARDS; i++) {
@@ -1023,6 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    csTrack.style.transform = 'translate3d(0px, 0, 0)';
     csTrack.innerHTML = strip.map((entry, i) => {
       const col = getItemRenderColor(entry.item, entry.idx);
       const pct = getItemChancePct(entry.item, list);
@@ -1035,42 +1091,46 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }).join('');
 
-    const viewportW = modeViewCs.clientWidth || 500;
-    const jitter = (Math.random() - 0.5) * (CARD_W * 0.64);
-    const targetX = WIN_POS * STEP + CARD_W / 2 - viewportW / 2 + jitter;
+    const viewportW = modeViewCs.clientWidth || 480;
+    const winCard = csTrack.querySelector(`[data-cs-pos="${WIN_POS}"]`);
+    const cardW = winCard ? winCard.offsetWidth : 136;
+    const winCenter = winCard ? (winCard.offsetLeft + cardW / 2) : (WIN_POS * 144 + 76);
+    const jitter = (Math.random() - 0.5) * (cardW * 0.58);
+    const targetX = Math.max(0, winCenter - viewportW / 2 + jitter);
+    const stepSize = cardW + 8;
 
-    const duration = 5200;
+    const duration = 5000;
     const startTime = performance.now();
     let lastCardPassed = -1;
 
     function animate(now) {
+      if (session !== spinSessionId) return;
       const t = Math.min(1, (now - startTime) / duration);
       const ease = 1 - Math.pow(1 - t, 4.4);
       const x = targetX * ease;
       csTrack.style.transform = `translate3d(${-x.toFixed(2)}px, 0, 0)`;
 
-      const centerCard = Math.floor((x + viewportW / 2) / STEP);
+      const centerCard = Math.floor((x + viewportW / 2) / stepSize);
       if (centerCard !== lastCardPassed) {
         lastCardPassed = centerCard;
-        playTick(820 - t * 180, 0.024, 'square', 0.038);
+        playTick(820 - t * 180, 0.024, 'square', 0.036);
       }
 
       if (t < 1) {
-        requestAnimationFrame(animate);
+        activeSpinRaf = requestAnimationFrame(animate);
       } else {
-        const winCard = csTrack.querySelector(`[data-cs-pos="${WIN_POS}"]`);
+        activeSpinRaf = null;
         if (winCard) winCard.classList.add('is-winner');
-        finishSpin(winner, winnerColor, winnerPct);
+        finishSpin(session, winner, winnerColor, winnerPct);
       }
     }
-    requestAnimationFrame(animate);
+    activeSpinRaf = requestAnimationFrame(animate);
   }
 
-  // Tryb 3: Bęben (Slot Machine)
-  function runSlotSpin(list, winnerIdx, winner, winnerColor, winnerPct) {
+  // Tryb 3: Bęben (Slot Machine — pozycja mierzona 1:1 z offsetTop)
+  function runSlotSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
     const TOTAL_ROWS = 48;
     const WIN_ROW = 40;
-    const ROW_H = 54;
 
     const strip = [];
     for (let i = 0; i < TOTAL_ROWS; i++) {
@@ -1081,6 +1141,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    slotTrack.style.transform = 'translate3d(0, 0px, 0)';
     slotTrack.innerHTML = strip.map((entry, i) => {
       const col = getItemRenderColor(entry.item, entry.idx);
       return `
@@ -1091,57 +1152,59 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }).join('');
 
-    const viewportH = 270; // 5 * 54px
-    const targetY = WIN_ROW * ROW_H - (viewportH / 2 - ROW_H / 2);
+    const viewportH = modeViewSlot.clientHeight || 270;
+    const winRow = slotTrack.querySelector(`[data-slot-pos="${WIN_ROW}"]`);
+    const rowH = winRow ? winRow.offsetHeight : 54;
+    const winCenterY = winRow ? (winRow.offsetTop + rowH / 2) : (WIN_ROW * 54 + 27);
+    const targetY = Math.max(0, winCenterY - viewportH / 2);
+
     const duration = 4200;
     const startTime = performance.now();
     let lastRow = -1;
 
     function animate(now) {
+      if (session !== spinSessionId) return;
       const t = Math.min(1, (now - startTime) / duration);
       const ease = 1 - Math.pow(1 - t, 4.1);
       const y = targetY * ease;
       slotTrack.style.transform = `translate3d(0, ${-y.toFixed(2)}px, 0)`;
 
-      const curRow = Math.floor((y + viewportH / 2) / ROW_H);
+      const curRow = Math.floor((y + viewportH / 2) / rowH);
       if (curRow !== lastRow) {
         lastRow = curRow;
         playTick(500 + (1 - t) * 200, 0.025, 'triangle', 0.045);
       }
 
       if (t < 1) {
-        requestAnimationFrame(animate);
+        activeSpinRaf = requestAnimationFrame(animate);
       } else {
-        const winRow = slotTrack.querySelector(`[data-slot-pos="${WIN_ROW}"]`);
+        activeSpinRaf = null;
         if (winRow) winRow.classList.add('is-winner');
-        finishSpin(winner, winnerColor, winnerPct);
+        finishSpin(session, winner, winnerColor, winnerPct);
       }
     }
-    requestAnimationFrame(animate);
+    activeSpinRaf = requestAnimationFrame(animate);
   }
 
-  // Tryb 4: Siatka Świetlna (Spotlight Grid)
-  function runGridSpin(list, winnerIdx, winner, winnerColor, winnerPct) {
+  // Tryb 4: Siatka Świetlna (płynne okrążenia bez przeskoku na końcu)
+  function runGridSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
     renderGridArena(-1, -1);
     const tiles = gridArena.querySelectorAll('.wheel-grid-tile');
-    const totalHops = Math.max(24, list.length * 3 + Math.floor(Math.random() * list.length));
+    const len = list.length;
+    const totalHops = Math.max(22, len * 3 + Math.floor(Math.random() * len));
+    const startIdx = (winnerIdx - (totalHops % len) + len) % len;
     let step = 0;
-    let curIdx = Math.floor(Math.random() * list.length);
 
     function nextHop() {
+      if (session !== spinSessionId) return;
       tiles.forEach((el) => el.classList.remove('is-lit', 'is-winner'));
 
+      const curIdx = (startIdx + step) % len;
       if (step >= totalHops) {
-        const winTile = tiles[winnerIdx];
-        if (winTile) winTile.classList.add('is-winner');
-        finishSpin(winner, winnerColor, winnerPct);
+        activeSpinTimer = null;
+        if (tiles[winnerIdx]) tiles[winnerIdx].classList.add('is-winner');
+        finishSpin(session, winner, winnerColor, winnerPct);
         return;
-      }
-
-      if (step === totalHops - 1) {
-        curIdx = (winnerIdx - 1 + list.length) % list.length;
-      } else {
-        curIdx = (curIdx + 1) % list.length;
       }
 
       if (tiles[curIdx]) tiles[curIdx].classList.add('is-lit');
@@ -1149,14 +1212,16 @@ document.addEventListener('DOMContentLoaded', () => {
       playTick(520 + (1 - progress) * 320, 0.028, 'sine', 0.05);
 
       step++;
-      const delay = 42 + Math.pow(progress, 2.7) * 340;
-      setTimeout(nextHop, delay);
+      const delay = 42 + Math.pow(progress, 2.65) * 320;
+      activeSpinTimer = setTimeout(nextHop, delay);
     }
 
     nextHop();
   }
 
-  function finishSpin(winner, winnerColor, winnerPct) {
+  function finishSpin(session, winner, winnerColor, winnerPct) {
+    if (session !== spinSessionId) return;
+
     wheelStage.classList.remove('rolling');
     wheelStage.classList.add('landed');
 
@@ -1180,17 +1245,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (state.removePicked) {
       winner.removed = true;
-      setTimeout(() => {
-        renderAllVisuals(false);
-        renderItemsList();
-      }, 650);
     }
 
     persist();
     renderHistory();
-    updateRestoreBtn();
-    isSpinning = false;
-    btnSpin.disabled = false;
+    renderItemsList();
+    setSpinningLock(false);
+
+    if (pendingThemeRefresh) {
+      pendingThemeRefresh = false;
+      updateSeasonBadge();
+      if (state.mode === 'wheel') drawWheelCanvas();
+    }
+
+    // Po krótkiej pauzie odświeżamy koło/siatkę po eliminacji, ale tylko jeśli użytkownik nie zakręcił ponownie
+    if (state.removePicked && (state.mode === 'wheel' || state.mode === 'grid')) {
+      postWinTimer = setTimeout(() => {
+        postWinTimer = null;
+        if (!isSpinning && session === spinSessionId) {
+          if (state.mode === 'wheel') drawWheelCanvas();
+          else if (state.mode === 'grid') renderGridArena();
+        }
+      }, 950);
+    }
   }
 
   // --- ZARZĄDZANIE POLAMI I EDYTOR ---
@@ -1224,26 +1301,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    itemsListEl.innerHTML = state.items.map((it, idx) => {
+    itemsListEl.innerHTML = state.items.map((it) => {
       const pct = it.removed ? 0 : getItemChancePct(it, activeList);
       return `
         <div class="wheel-item-row ${it.removed ? 'is-removed' : ''}" data-item-id="${it.id}">
-          <input type="color" class="wheel-color-inp" value="${it.color}" data-w-color="${it.id}" title="${Core.t('Kolor pola', 'Slice color')}" />
-          <input type="text" class="input wheel-text-inp" value="${Core.escapeHtml(it.text)}" data-w-text="${it.id}" />
+          <input type="color" class="wheel-color-inp" value="${it.color}" data-w-color="${it.id}" title="${Core.t('Kolor pola', 'Slice color')}" ${isSpinning ? 'disabled' : ''} />
+          <input type="text" class="input wheel-text-inp" value="${Core.escapeHtml(it.text)}" data-w-text="${it.id}" ${isSpinning ? 'disabled' : ''} />
           <div class="wheel-weight-wrap" style="display:${state.advWeights ? 'flex' : 'none'};">
-            <input type="number" class="input wheel-weight-inp" min="0.01" max="9999" step="0.5" value="${it.weight}" data-w-weight="${it.id}" title="${Core.t('Waga / szansa', 'Weight / chance')}" />
+            <input type="number" class="input wheel-weight-inp" min="0.01" max="9999" step="0.5" value="${it.weight}" data-w-weight="${it.id}" title="${Core.t('Waga / szansa', 'Weight / chance')}" ${isSpinning ? 'disabled' : ''} />
             <span class="wheel-pct-badge">${pct.toFixed(1)}%</span>
           </div>
           ${it.removed
-            ? `<button type="button" class="btn btn-secondary btn-sm" data-w-revive="${it.id}" title="${Core.t('Przywróć', 'Restore')}">↺</button>`
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-w-revive="${it.id}" title="${Core.t('Przywróć', 'Restore')}" ${isSpinning ? 'disabled' : ''}>↺</button>`
             : ''}
-          <button type="button" class="icon-x" data-w-del="${it.id}" title="${Core.t('Usuń', 'Delete')}">×</button>
+          <button type="button" class="icon-x" data-w-del="${it.id}" title="${Core.t('Usuń', 'Delete')}" ${isSpinning ? 'disabled' : ''}>×</button>
         </div>
       `;
     }).join('');
 
     itemsListEl.querySelectorAll('[data-w-color]').forEach((el) => {
       el.addEventListener('input', () => {
+        if (isSpinning) return;
         const it = state.items.find((x) => x.id === el.dataset.wColor);
         if (!it) return;
         it.color = el.value;
@@ -1260,6 +1338,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     itemsListEl.querySelectorAll('[data-w-text]').forEach((el) => {
       el.addEventListener('input', () => {
+        if (isSpinning) return;
         const it = state.items.find((x) => x.id === el.dataset.wText);
         if (!it) return;
         it.text = el.value;
@@ -1270,11 +1349,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     itemsListEl.querySelectorAll('[data-w-weight]').forEach((el) => {
       el.addEventListener('input', () => {
+        if (isSpinning) return;
         const it = state.items.find((x) => x.id === el.dataset.wWeight);
         if (!it) return;
         it.weight = Math.max(0.01, parseFloat(String(el.value).replace(',', '.')) || 1);
         persist();
-        // Aktualizujemy etykiety procentów bez przeładowania inputa
         const act = getActiveItems();
         itemsListEl.querySelectorAll('.wheel-item-row').forEach((row) => {
           const itemObj = state.items.find((x) => x.id === row.dataset.itemId);
@@ -1289,6 +1368,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     itemsListEl.querySelectorAll('[data-w-revive]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (isSpinning) return;
         const it = state.items.find((x) => x.id === btn.dataset.wRevive);
         if (!it) return;
         it.removed = false;
@@ -1300,6 +1380,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     itemsListEl.querySelectorAll('[data-w-del]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (isSpinning) return;
         state.items = state.items.filter((x) => x.id !== btn.dataset.wDel);
         persist();
         renderItemsList();
@@ -1344,13 +1425,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function importWheelCode(rawText) {
+    if (isSpinning) return false;
     const text = String(rawText || '').trim();
     if (!text) {
       Core.showToast(Core.t('Wklej najpierw kod lub listę pól.', 'Paste a code or list of options first.'));
       return false;
     }
 
-    // Obsługa JSON (gdyby ktoś wkleił JSON)
     if (text.startsWith('{') || text.startsWith('[')) {
       try {
         const parsed = JSON.parse(text);
@@ -1442,6 +1523,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderAllVisuals(resetIdleTracks) {
+    if (isSpinning) return;
     updateSeasonBadge();
     modeViewWheel.style.display = state.mode === 'wheel' ? 'flex' : 'none';
     modeViewCs.style.display = state.mode === 'cs' ? 'block' : 'none';
@@ -1481,6 +1563,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnShuffle.addEventListener('click', () => {
     if (isSpinning) return;
+    clearPendingSpinJobs();
     for (let i = state.items.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [state.items[i], state.items[j]] = [state.items[j], state.items[i]];
@@ -1492,6 +1575,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnRestore.addEventListener('click', () => {
+    if (isSpinning) return;
+    clearPendingSpinJobs();
     state.items.forEach((it) => { it.removed = false; });
     persist();
     renderItemsList();
@@ -1500,11 +1585,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnImportPeople.addEventListener('click', () => {
+    if (isSpinning) return;
     const people = Core.getPeople();
     if (!people.length) {
       Core.showToast(Core.t('Lista osób jest pusta — dodaj najpierw imiona w „Losowanie osób”.', 'People list is empty — add names in "Name Picker" first.'));
       return;
     }
+    clearPendingSpinJobs();
     state.items = people.map((p, idx) => ({
       id: 'wi_' + Date.now() + '_' + idx,
       text: p.name,
@@ -1512,6 +1599,7 @@ document.addEventListener('DOMContentLoaded', () => {
       weight: 1,
       removed: false
     }));
+    resultBanner.classList.remove('show');
     persist();
     renderItemsList();
     renderAllVisuals(true);
@@ -1525,8 +1613,11 @@ document.addEventListener('DOMContentLoaded', () => {
   modeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (isSpinning) return;
+      clearPendingSpinJobs();
+      stopFxEffects();
       state.mode = btn.dataset.wheelMode;
       modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      wheelStage.classList.remove('landed', 'rolling');
       resultBanner.classList.remove('show');
       persist();
       renderAllVisuals(true);
@@ -1535,6 +1626,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnLoadPreset.addEventListener('click', () => {
     if (isSpinning) return;
+    clearPendingSpinJobs();
+    stopFxEffects();
     const key = presetSelect.value;
     const pr = PRESETS[key];
     if (!pr) return;
@@ -1547,6 +1640,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
     if (pr.mode) state.mode = pr.mode;
     if (typeof pr.advWeights === 'boolean') state.advWeights = pr.advWeights;
+    wheelStage.classList.remove('landed', 'rolling');
+    resultBanner.classList.remove('show');
     syncControlsFromState();
     persist();
     renderItemsList();
@@ -1554,14 +1649,20 @@ document.addEventListener('DOMContentLoaded', () => {
     Core.showToast(Core.t(`Załadowano szablon: ${pr.pl}`, `Loaded template: ${pr.en}`));
   });
 
-  chkRemove.addEventListener('change', () => { state.removePicked = chkRemove.checked; persist(); });
+  chkRemove.addEventListener('change', () => {
+    if (isSpinning) { chkRemove.checked = state.removePicked; return; }
+    state.removePicked = chkRemove.checked;
+    persist();
+  });
   chkSound.addEventListener('change', () => { state.sound = chkSound.checked; persist(); });
   chkThemeSync.addEventListener('change', () => {
+    if (isSpinning) { chkThemeSync.checked = state.themeSync; return; }
     state.themeSync = chkThemeSync.checked;
     persist();
     renderAllVisuals(true);
   });
   chkAdvWeights.addEventListener('change', () => {
+    if (isSpinning) { chkAdvWeights.checked = state.advWeights; return; }
     state.advWeights = chkAdvWeights.checked;
     advWeightsBox.style.display = state.advWeights ? 'flex' : 'none';
     inpNewWeight.style.display = state.advWeights ? 'block' : 'none';
@@ -1570,12 +1671,14 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAllVisuals(true);
   });
   chkPropSlices.addEventListener('change', () => {
+    if (isSpinning) { chkPropSlices.checked = state.propSlices; return; }
     state.propSlices = chkPropSlices.checked;
     persist();
     renderAllVisuals(false);
   });
 
   function handleAddSingle() {
+    if (isSpinning) return;
     if (addItem(inpNewText.value, inpNewColor.value, inpNewWeight.value)) {
       inpNewText.value = '';
       inpNewWeight.value = '1';
@@ -1591,15 +1694,15 @@ document.addEventListener('DOMContentLoaded', () => {
   inpNewText.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAddSingle(); });
 
   btnToggleBulk.addEventListener('click', () => {
+    if (isSpinning) return;
     bulkBox.style.display = bulkBox.style.display === 'none' ? 'flex' : 'none';
   });
 
   btnBulkAdd.addEventListener('click', () => {
+    if (isSpinning) return;
     const lines = bulkText.value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
     let added = 0;
-    lines.forEach((line) => {
-      if (addItem(line)) added++;
-    });
+    lines.forEach((line) => { if (addItem(line)) added++; });
     if (added > 0) {
       bulkText.value = '';
       bulkBox.style.display = 'none';
@@ -1612,6 +1715,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnClearItems.addEventListener('click', () => {
     if (isSpinning || !state.items.length) return;
+    clearPendingSpinJobs();
     state.items = [];
     resultBanner.classList.remove('show');
     persist();
@@ -1621,6 +1725,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnRandomColors.addEventListener('click', () => {
+    if (isSpinning) return;
     state.items.forEach((it) => {
       it.color = BASE_PALETTE[Math.floor(Math.random() * BASE_PALETTE.length)];
     });
@@ -1636,6 +1741,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Eksport i import .txt / kod
   btnExportTxt.addEventListener('click', () => {
+    if (isSpinning) return;
     const code = serializeWheelCode();
     txtCodeArea.value = code;
     const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
@@ -1650,8 +1756,9 @@ document.addEventListener('DOMContentLoaded', () => {
     Core.showToast(Core.t('Pobrano plik kolo-fortuny-mecepy.txt!', 'Downloaded kolo-fortuny-mecepy.txt!'));
   });
 
-  btnImportTxt.addEventListener('click', () => inpFileTxt.click());
+  btnImportTxt.addEventListener('click', () => { if (!isSpinning) inpFileTxt.click(); });
   inpFileTxt.addEventListener('change', () => {
+    if (isSpinning) return;
     const file = inpFileTxt.files && inpFileTxt.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1679,7 +1786,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderHistory();
   });
 
-  // Migotanie lampek na obręczy (aktywne w święta/sylwestra/cyberpunk)
+  // Migotanie lampek na obręczy
   setInterval(() => {
     if (!section.classList.contains('active') || state.mode !== 'wheel' || isSpinning) return;
     const prof = getActiveSeasonProfile();
@@ -1689,12 +1796,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, 650);
 
-  // Obserwowanie zmian motywu na żywo z /motywy.js
+  // Bezpieczne obserwowanie zmian motywu (odkładane na koniec losowania, jeśli trwa kręcenie)
   const themeObserver = new MutationObserver(() => {
     const nowKey = getActiveSeasonKey() + '|' + document.documentElement.style.getPropertyValue('--season-accent');
     if (nowKey !== lastThemeKey) {
       lastThemeKey = nowKey;
-      renderAllVisuals(!isSpinning);
+      if (isSpinning) {
+        pendingThemeRefresh = true;
+      } else {
+        renderAllVisuals(true);
+      }
     }
   });
   themeObserver.observe(document.documentElement, {
@@ -1702,22 +1813,26 @@ document.addEventListener('DOMContentLoaded', () => {
     attributeFilter: ['data-season', 'data-season-fx', 'style']
   });
 
-  // Przerysowanie Canvas po przełączeniu zakładki na Koło Fortuny lub zmianie rozmiaru okna
-  const navWheelBtn = document.querySelector('[data-tool="wheel"]');
-  if (navWheelBtn) {
-    navWheelBtn.addEventListener('click', () => {
-      setTimeout(() => {
-        resizeFxCanvas();
-        renderAllVisuals(!isSpinning);
-      }, 30);
+  // Obsługa przełączania zakładek w lewym menu (zatrzymuje losowanie po wyjściu z Koła)
+  document.querySelectorAll('.tool-nav-btn[data-tool]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.tool === 'wheel') {
+        setTimeout(() => {
+          resizeFxCanvas();
+          if (!isSpinning) renderAllVisuals(true);
+        }, 30);
+      } else {
+        abortSpin();
+        stopFxEffects();
+      }
     });
-  }
+  });
+
   if (window.ResizeObserver && wheelStage) {
     new ResizeObserver(() => {
-      if (section.classList.contains('active')) {
-        resizeFxCanvas();
-        if (state.mode === 'wheel') drawWheelCanvas();
-      }
+      if (!section.classList.contains('active')) return;
+      resizeFxCanvas();
+      if (state.mode === 'wheel' && !isSpinning) drawWheelCanvas();
     }).observe(wheelStage);
   }
 
@@ -1734,6 +1849,5 @@ document.addEventListener('DOMContentLoaded', () => {
   inpNewColor.value = BASE_PALETTE[state.items.length % BASE_PALETTE.length];
   renderItemsList();
   renderHistory();
-  // Lekkie opóźnienie pozwala /motywy.js ustawić data-season przed pierwszym rysowaniem
   setTimeout(() => renderAllVisuals(true), 80);
 });
