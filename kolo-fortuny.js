@@ -1,7 +1,6 @@
 /* ==========================================================================
-   MECEPY — Narzędzia: Zaawansowane Koło Fortuny (wersja poprawiona)
-   Tryby: Koło Canvas, Skrzynka CS, Bęben (Slot), Siatka Świetlna (Spotlight)
-   Integracja z /motywy.js (data-season), wagi/szanse, eliminacja, .txt / kod
+   MECEPY — Narzędzia: Koło Fortuny
+   Tryby: Koło Canvas, Skrzynka CS, Bęben, Siatka
    Plik: kolo-fortuny.js
    ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
@@ -83,81 +82,82 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const PRESETS = {
     food: {
-      pl: 'Co dzisiaj jemy?',
-      en: 'What are we eating?',
+      pl: 'Wybór jedzenia',
+      en: 'Food choice',
       items: [
-        { text: 'Pizza', color: '#ef4444', weight: 1 },
-        { text: 'Kebab', color: '#f97316', weight: 1 },
-        { text: 'Burgery', color: '#f59e0b', weight: 1 },
-        { text: 'Sushi', color: '#06b6d4', weight: 1 },
-        { text: 'Makaron', color: '#10b981', weight: 1 },
-        { text: 'KFC / Kurczak', color: '#ec4899', weight: 1 }
+        { pl: 'Pizza', en: 'Pizza', color: '#ef4444', weight: 1 },
+        { pl: 'Kebab', en: 'Kebab', color: '#f97316', weight: 1 },
+        { pl: 'Burgery', en: 'Burgers', color: '#f59e0b', weight: 1 },
+        { pl: 'Sushi', en: 'Sushi', color: '#06b6d4', weight: 1 },
+        { pl: 'Makaron', en: 'Pasta', color: '#10b981', weight: 1 },
+        { pl: 'Kurczak', en: 'Chicken', color: '#ec4899', weight: 1 }
       ]
     },
     party: {
-      pl: 'Imprezowe wyzwania',
-      en: 'Party challenges',
+      pl: 'Zadania grupowe',
+      en: 'Group challenges',
       items: [
-        { text: 'Prawda albo wyzwanie', color: '#ec4899', weight: 1 },
-        { text: 'Wypij łyka / szota', color: '#ef4444', weight: 1 },
-        { text: 'Zrób 10 pompek', color: '#f97316', weight: 1 },
-        { text: 'Wybierz kolejną piosenkę', color: '#3b82f6', weight: 1 },
-        { text: 'Opowiedz żart', color: '#10b981', weight: 1 },
-        { text: 'Immunitet (omijasz turę)', color: '#fbbf24', weight: 1 },
-        { text: 'Wskazujesz następną osobę', color: '#8b5cf6', weight: 1 }
+        { pl: 'Prawda czy wyzwanie', en: 'Truth or dare', color: '#ec4899', weight: 1 },
+        { pl: 'Krótka runda specjalna', en: 'Bonus round', color: '#ef4444', weight: 1 },
+        { pl: '10 pompek', en: '10 push-ups', color: '#f97316', weight: 1 },
+        { pl: 'Wybór następnego utworu', en: 'Pick next song', color: '#3b82f6', weight: 1 },
+        { pl: 'Krótka historia lub żart', en: 'Tell a story or joke', color: '#10b981', weight: 1 },
+        { pl: 'Immunitet na turę', en: 'Skip turn immunity', color: '#fbbf24', weight: 1 },
+        { pl: 'Wskazanie kolejnej osoby', en: 'Pick next player', color: '#8b5cf6', weight: 1 }
       ]
     },
     cs_case: {
-      pl: 'Skrzynka CS (Rzadkości i szanse)',
-      en: 'CS Case (Rarities & odds)',
+      pl: 'Skrzynka CS (wagi rzadkości)',
+      en: 'CS Case (rarity weights)',
       mode: 'cs',
       advWeights: true,
       items: [
-        { text: 'Niebieski (Mil-Spec)', color: '#3b82f6', weight: 79.92 },
-        { text: 'Fioletowy (Restricted)', color: '#8b5cf6', weight: 15.98 },
-        { text: 'Różowy (Classified)', color: '#ec4899', weight: 3.2 },
-        { text: 'Czerwony (Covert)', color: '#ef4444', weight: 0.64 },
-        { text: '★ ZŁOTY NÓŻ / RĘKAWICE ★', color: '#fbbf24', weight: 0.26 }
+        { pl: 'Mil-Spec (Niebieski)', en: 'Mil-Spec (Blue)', color: '#3b82f6', weight: 79.92 },
+        { pl: 'Restricted (Fioletowy)', en: 'Restricted (Purple)', color: '#8b5cf6', weight: 15.98 },
+        { pl: 'Classified (Różowy)', en: 'Classified (Pink)', color: '#ec4899', weight: 3.2 },
+        { pl: 'Covert (Czerwony)', en: 'Covert (Red)', color: '#ef4444', weight: 0.64 },
+        { pl: '★ Przedmiot Specjalny', en: '★ Rare Special Item', color: '#fbbf24', weight: 0.26 }
       ]
     },
     evening: {
-      pl: 'Co robimy wieczorem?',
+      pl: 'Plan na wieczór',
       en: 'Evening plans',
       items: [
-        { text: 'Film / Serial', color: '#3b82f6', weight: 1 },
-        { text: 'Granie na PC / konsoli', color: '#06b6d4', weight: 1 },
-        { text: 'Planszówki / Karcianka', color: '#10b981', weight: 1 },
-        { text: 'Wyjście na miasto', color: '#f97316', weight: 1 },
-        { text: 'Muzyka i chill', color: '#8b5cf6', weight: 1 }
+        { pl: 'Film lub serial', en: 'Movie or series', color: '#3b82f6', weight: 1 },
+        { pl: 'Gry wideo', en: 'Video games', color: '#06b6d4', weight: 1 },
+        { pl: 'Planszówki / Karcianka', en: 'Board or card games', color: '#10b981', weight: 1 },
+        { pl: 'Wyjście na miasto', en: 'Night out', color: '#f97316', weight: 1 },
+        { pl: 'Muzyka i rozmowy', en: 'Music & hangout', color: '#8b5cf6', weight: 1 }
       ]
     },
     yesno: {
       pl: 'Tak / Nie / Może',
       en: 'Yes / No / Maybe',
       items: [
-        { text: 'Zdecydowanie TAK', color: '#10b981', weight: 2 },
-        { text: 'NIE', color: '#ef4444', weight: 2 },
-        { text: 'Może później', color: '#f59e0b', weight: 1 },
-        { text: 'Zakręć jeszcze raz', color: '#6366f1', weight: 1 }
+        { pl: 'Tak', en: 'Yes', color: '#10b981', weight: 2 },
+        { pl: 'Nie', en: 'No', color: '#ef4444', weight: 2 },
+        { pl: 'Może później', en: 'Maybe later', color: '#f59e0b', weight: 1 },
+        { pl: 'Losuj ponownie', en: 'Spin again', color: '#6366f1', weight: 1 }
       ]
     },
     whopays: {
-      pl: 'Kto stawia / Kto sprząta?',
-      en: 'Who pays / cleans?',
+      pl: 'Wybór osoby do zadania',
+      en: 'Task assignment',
       items: [
-        { text: 'Osoba po lewej', color: '#3b82f6', weight: 1 },
-        { text: 'Osoba po prawej', color: '#8b5cf6', weight: 1 },
-        { text: 'Najmłodsza osoba', color: '#10b981', weight: 1 },
-        { text: 'Najstarsza osoba', color: '#f59e0b', weight: 1 },
-        { text: 'Zrzutka po równo!', color: '#ec4899', weight: 1 },
-        { text: 'Kręcący stawia!', color: '#ef4444', weight: 1 }
+        { pl: 'Osoba po lewej', en: 'Person on the left', color: '#3b82f6', weight: 1 },
+        { pl: 'Osoba po prawej', en: 'Person on the right', color: '#8b5cf6', weight: 1 },
+        { pl: 'Najmłodszy uczestnik', en: 'Youngest participant', color: '#10b981', weight: 1 },
+        { pl: 'Najstarszy uczestnik', en: 'Oldest participant', color: '#f59e0b', weight: 1 },
+        { pl: 'Podział po równo', en: 'Split equally', color: '#ec4899', weight: 1 },
+        { pl: 'Osoba losująca', en: 'Current spinner', color: '#ef4444', weight: 1 }
       ]
     },
     numbers10: {
       pl: 'Liczby 1–10',
       en: 'Numbers 1–10',
       items: Array.from({ length: 10 }, (_, i) => ({
-        text: String(i + 1),
+        pl: String(i + 1),
+        en: String(i + 1),
         color: BASE_PALETTE[i % BASE_PALETTE.length],
         weight: 1
       }))
@@ -167,8 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- MOTYWY SEZONOWE (INTEGRACJA Z /motywy.js) ---
   const SEASON_PROFILES = {
     swieta: {
-      labelPL: 'Świąteczne Koło',
-      labelEN: 'Christmas Wheel',
+      labelPL: 'Motyw świąteczny',
+      labelEN: 'Christmas Theme',
       palette: ['#dc2626', '#15803d', '#eab308', '#b91c1c', '#166534', '#d97706'],
       rimLights: ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#ffffff'],
       hubBg: '#991b1b',
@@ -178,8 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
       winFx: 'snowConfetti'
     },
     sylwester: {
-      labelPL: 'Sylwestrowe Koło (Fajerwerki)',
-      labelEN: 'New Year Wheel (Fireworks)',
+      labelPL: 'Sylwester',
+      labelEN: 'New Year',
       palette: ['#fbbf24', '#1e293b', '#eab308', '#312e81', '#d97706', '#4c1d95'],
       rimLights: ['#fde047', '#ffffff', '#fbbf24', '#c084fc'],
       hubBg: '#0f172a',
@@ -189,19 +189,19 @@ document.addEventListener('DOMContentLoaded', () => {
       winFx: 'fireworks'
     },
     halloween: {
-      labelPL: 'Halloweenowe Koło',
-      labelEN: 'Halloween Wheel',
+      labelPL: 'Halloween',
+      labelEN: 'Halloween',
       palette: ['#ea580c', '#581c87', '#f97316', '#1f2937', '#7e22ce', '#c2410c'],
       rimLights: ['#f97316', '#a855f7', '#fde047'],
       hubBg: '#1c1026',
       hubBorder: '#f97316',
-      hubIcon: '🎃',
+      hubIcon: '✦',
       pointer: '#f97316',
       winFx: 'spooky'
     },
     walentynki: {
-      labelPL: 'Walentynkowe Koło',
-      labelEN: "Valentine's Wheel",
+      labelPL: 'Walentynki',
+      labelEN: "Valentine's Day",
       palette: ['#e11d48', '#fb7185', '#be123c', '#f472b6', '#9f1239', '#ec4899'],
       rimLights: ['#fb7185', '#fbcfe8', '#ffffff'],
       hubBg: '#881337',
@@ -211,8 +211,8 @@ document.addEventListener('DOMContentLoaded', () => {
       winFx: 'hearts'
     },
     'dzien-matrixa': {
-      labelPL: 'Koło Matrix',
-      labelEN: 'Matrix Wheel',
+      labelPL: 'Matrix',
+      labelEN: 'Matrix',
       palette: ['#052e16', '#14532d', '#166534', '#064e3b', '#15803d', '#022c22'],
       rimLights: ['#00ff41', '#4ade80'],
       hubBg: '#020804',
@@ -223,8 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
       textColor: '#d1fae5'
     },
     programista: {
-      labelPL: 'Koło Programisty',
-      labelEN: 'Dev Wheel',
+      labelPL: 'Dzień Programisty',
+      labelEN: "Programmers' Day",
       palette: ['#064e3b', '#14532d', '#0f172a', '#166534', '#1e293b', '#15803d'],
       rimLights: ['#22c55e', '#86efac'],
       hubBg: '#09150d',
@@ -234,8 +234,8 @@ document.addEventListener('DOMContentLoaded', () => {
       winFx: 'matrix'
     },
     'dzien-bieli': {
-      labelPL: 'Białe Koło',
-      labelEN: 'White Wheel',
+      labelPL: 'Motyw jasny',
+      labelEN: 'White Theme',
       palette: ['#ffffff', '#e2e8f0', '#f1f5f9', '#cbd5e1', '#f8fafc', '#dbeafe'],
       rimLights: ['#0f172a', '#64748b'],
       hubBg: '#0f172a',
@@ -246,8 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
       textColor: '#0f172a'
     },
     'dzien-google': {
-      labelPL: 'Retro Koło 1998',
-      labelEN: 'Retro 1998 Wheel',
+      labelPL: 'Retro 1998',
+      labelEN: 'Retro 1998',
       palette: ['#2563eb', '#dc2626', '#eab308', '#16a34a'],
       rimLights: ['#2563eb', '#dc2626', '#eab308', '#16a34a'],
       hubBg: '#ffffff',
@@ -258,8 +258,8 @@ document.addEventListener('DOMContentLoaded', () => {
       hubText: '#000000'
     },
     'prima-aprilis': {
-      labelPL: 'Chaotyczne Koło',
-      labelEN: 'April Fools Wheel',
+      labelPL: 'Prima Aprilis',
+      labelEN: "April Fools'",
       palette: ['#a3e635', '#f43f5e', '#facc15', '#8b5cf6', '#22d3ee', '#fb923c'],
       rimLights: ['#a3e635', '#f43f5e', '#facc15'],
       hubBg: '#1e1b4b',
@@ -269,21 +269,21 @@ document.addEventListener('DOMContentLoaded', () => {
       winFx: 'fireworks'
     },
     wielkanoc: {
-      labelPL: 'Wielkanocne Koło',
-      labelEN: 'Easter Wheel',
+      labelPL: 'Wielkanoc',
+      labelEN: 'Easter',
       palette: ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fcd34d', '#c4b5fd'],
       rimLights: ['#fde047', '#86efac', '#f9a8d4'],
       hubBg: '#fef9c3',
       hubBorder: '#16a34a',
-      hubIcon: '🥚',
+      hubIcon: '✦',
       pointer: '#16a34a',
       winFx: 'confetti',
       textColor: '#1e293b',
       hubText: '#14532d'
     },
     'star-wars': {
-      labelPL: 'Galaktyczne Koło',
-      labelEN: 'Star Wars Wheel',
+      labelPL: 'May the 4th',
+      labelEN: 'May the 4th',
       palette: ['#0284c7', '#1e293b', '#dc2626', '#0f172a', '#2563eb', '#991b1b'],
       rimLights: ['#38bdf8', '#ef4444'],
       hubBg: '#090d16',
@@ -305,8 +305,8 @@ document.addEventListener('DOMContentLoaded', () => {
       textColor: '#0f380f'
     },
     'styl-cyberpunk': {
-      labelPL: 'Cyberpunk 2077',
-      labelEN: 'Cyberpunk 2077',
+      labelPL: 'Cyberpunk',
+      labelEN: 'Cyberpunk',
       palette: ['#0891b2', '#be185d', '#4338ca', '#db2777', '#0e7490', '#7c3aed'],
       rimLights: ['#22d3ee', '#ec4899', '#facc15'],
       hubBg: '#09071a',
@@ -316,24 +316,24 @@ document.addEventListener('DOMContentLoaded', () => {
       winFx: 'fireworks'
     },
     'styl-sakura': {
-      labelPL: 'Kwitnąca Sakura',
-      labelEN: 'Cherry Blossom',
+      labelPL: 'Sakura',
+      labelEN: 'Sakura',
       palette: ['#f472b6', '#fbcfe8', '#db2777', '#fda4af', '#be185d', '#f9a8d4'],
       rimLights: ['#fbcfe8', '#f472b6', '#ffffff'],
       hubBg: '#500724',
       hubBorder: '#fbcfe8',
-      hubIcon: '🌸',
+      hubIcon: '❀',
       pointer: '#fbcfe8',
       winFx: 'hearts'
     },
     urodziny: {
-      labelPL: 'Urodzinowe Koło',
-      labelEN: 'Birthday Wheel',
+      labelPL: 'Urodziny Mecepy',
+      labelEN: "Mecepy's Birthday",
       palette: ['#fbbf24', '#a855f7', '#38bdf8', '#ec4899', '#34d399', '#f97316'],
       rimLights: ['#fbbf24', '#c084fc', '#38bdf8'],
       hubBg: '#2e1065',
       hubBorder: '#fbbf24',
-      hubIcon: '🎂',
+      hubIcon: '★',
       pointer: '#fbbf24',
       winFx: 'fireworks'
     },
@@ -344,11 +344,22 @@ document.addEventListener('DOMContentLoaded', () => {
       rimLights: ['#fbbf24', '#c084fc', '#fde68a'],
       hubBg: '#2e1065',
       hubBorder: '#fbbf24',
-      hubIcon: '👑',
+      hubIcon: '★',
       pointer: '#fbbf24',
       winFx: 'fireworks'
     }
   };
+
+  function buildPresetItems(preset) {
+    const lang = Core.getLang();
+    return preset.items.map((it, idx) => ({
+      id: 'wi_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+      text: lang === 'en' ? (it.en || it.pl) : it.pl,
+      color: it.color,
+      weight: it.weight || 1,
+      removed: false
+    }));
+  }
 
   // --- STAN APLIKACJI I ZARZĄDZANIE ANIMACJAMI ---
   let state = {
@@ -358,13 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sound: true,
     advWeights: false,
     propSlices: true,
-    items: PRESETS.food.items.map((it, idx) => ({
-      id: 'wi_' + idx + '_' + Date.now(),
-      text: it.text,
-      color: it.color,
-      weight: it.weight,
-      removed: false
-    })),
+    items: buildPresetItems(PRESETS.food),
     history: []
   };
 
@@ -618,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  // --- EFEKTY WYGRANEJ NA CANVAS (FAJERWERKI / ŚNIEG / SERCA / KONFETTI) ---
+  // --- EFEKTY WYGRANEJ NA CANVAS ---
   let fxParticles = [];
   let fxRaf = null;
   let fxTimeouts = [];
@@ -797,7 +802,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = getActiveItems();
     const prof = getActiveSeasonProfile();
 
-    // Obręcz zewnętrzna
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
@@ -814,10 +818,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#9ca3af';
-      ctx.font = '600 14px Inter, sans-serif';
+      ctx.font = '600 13px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(Core.t('Dodaj pola poniżej', 'Add options below'), cx, cy);
+      ctx.fillText(Core.t('Brak pozycji', 'No entries'), cx, cy);
       return;
     }
 
@@ -872,7 +876,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     });
 
-    // Lampki / piny na obręczy
     const pinCount = Math.max(12, Math.min(24, list.length * 2));
     for (let i = 0; i < pinCount; i++) {
       const ang = (i / pinCount) * Math.PI * 2 + currentRotation * 0.15;
@@ -911,7 +914,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = getActiveItems();
     csTrack.style.transform = 'translate3d(0px, 0, 0)';
     if (!list.length) {
-      csTrack.innerHTML = `<div class="wheel-empty-msg">${Core.t('Dodaj pola poniżej, aby otworzyć skrzynkę.', 'Add options below to open a case.')}</div>`;
+      csTrack.innerHTML = `<div class="wheel-empty-msg">${Core.t('Brak pozycji do wylosowania.', 'No entries available.')}</div>`;
       return;
     }
     const previewCount = Math.max(10, list.length * 2);
@@ -937,7 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = getActiveItems();
     slotTrack.style.transform = 'translate3d(0, 0px, 0)';
     if (!list.length) {
-      slotTrack.innerHTML = `<div class="wheel-slot-row">${Core.t('Dodaj pola poniżej', 'Add options below')}</div>`;
+      slotTrack.innerHTML = `<div class="wheel-slot-row">${Core.t('Brak pozycji', 'No entries')}</div>`;
       return;
     }
     const rows = [];
@@ -959,7 +962,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!gridArena) return;
     const list = getActiveItems();
     if (!list.length) {
-      gridArena.innerHTML = `<div class="wheel-empty-msg">${Core.t('Dodaj pola poniżej.', 'Add options below.')}</div>`;
+      gridArena.innerHTML = `<div class="wheel-empty-msg">${Core.t('Brak pozycji do wylosowania.', 'No entries available.')}</div>`;
       return;
     }
     gridArena.innerHTML = list.map((it, idx) => {
@@ -981,7 +984,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isSpinning) return;
     const list = getActiveItems();
     if (list.length < 2) {
-      Core.showToast(Core.t('Potrzebujesz przynajmniej 2 aktywnych pól, aby losować.', 'You need at least 2 active options to spin.'));
+      Core.showToast(Core.t('Dodaj minimum 2 aktywne pozycje.', 'Add at least 2 active entries.'));
       return;
     }
 
@@ -1063,7 +1066,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeSpinRaf = requestAnimationFrame(animate);
   }
 
-  // Tryb 2: Skrzynka CS (Case Opening — pozycja mierzona 1:1 z offsetLeft)
+  // Tryb 2: Skrzynka CS
   function runCsSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
     const TOTAL_CARDS = 56;
     const WIN_POS = 45;
@@ -1127,7 +1130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeSpinRaf = requestAnimationFrame(animate);
   }
 
-  // Tryb 3: Bęben (Slot Machine — pozycja mierzona 1:1 z offsetTop)
+  // Tryb 3: Bęben
   function runSlotSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
     const TOTAL_ROWS = 48;
     const WIN_ROW = 40;
@@ -1186,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeSpinRaf = requestAnimationFrame(animate);
   }
 
-  // Tryb 4: Siatka Świetlna (płynne okrążenia bez przeskoku na końcu)
+  // Tryb 4: Siatka
   function runGridSpin(session, list, winnerIdx, winner, winnerColor, winnerPct) {
     renderGridArena(-1, -1);
     const tiles = gridArena.querySelectorAll('.wheel-grid-tile');
@@ -1230,7 +1233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resultValue.style.borderColor = winnerColor;
     resultValue.style.boxShadow = `0 0 28px -10px ${winnerColor}`;
     resultMeta.textContent = state.advWeights
-      ? `${Core.t('Szansa trafienia', 'Hit chance')}: ${winnerPct.toFixed(1)}%`
+      ? `${Core.t('Szansa', 'Odds')}: ${winnerPct.toFixed(1)}%`
       : '';
     resultBanner.classList.add('show');
 
@@ -1258,7 +1261,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.mode === 'wheel') drawWheelCanvas();
     }
 
-    // Po krótkiej pauzie odświeżamy koło/siatkę po eliminacji, ale tylko jeśli użytkownik nie zakręcił ponownie
     if (state.removePicked && (state.mode === 'wheel' || state.mode === 'grid')) {
       postWinTimer = setTimeout(() => {
         postWinTimer = null;
@@ -1270,7 +1272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- ZARZĄDZANIE POLAMI I EDYTOR ---
+  // --- ZARZĄDZANIE POZYCJAMI ---
   function addItem(text, color, weight) {
     const clean = String(text || '').trim();
     if (!clean) return false;
@@ -1297,7 +1299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateRestoreBtn();
 
     if (!state.items.length) {
-      itemsListEl.innerHTML = `<div style="font-size:0.84rem;color:var(--text-muted);">${Core.t('Brak pól. Dodaj własne wpisy lub wybierz gotowy szablon powyżej.', 'No options yet. Add custom entries or pick a template above.')}</div>`;
+      itemsListEl.innerHTML = `<div class="empty-state">${Core.t('Brak pozycji. Dodaj wpisy powyżej lub zastosuj szablon.', 'No entries yet. Add items above or apply a template.')}</div>`;
       return;
     }
 
@@ -1305,10 +1307,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const pct = it.removed ? 0 : getItemChancePct(it, activeList);
       return `
         <div class="wheel-item-row ${it.removed ? 'is-removed' : ''}" data-item-id="${it.id}">
-          <input type="color" class="wheel-color-inp" value="${it.color}" data-w-color="${it.id}" title="${Core.t('Kolor pola', 'Slice color')}" ${isSpinning ? 'disabled' : ''} />
+          <input type="color" class="wheel-color-inp" value="${it.color}" data-w-color="${it.id}" aria-label="${Core.t('Kolor', 'Color')}" ${isSpinning ? 'disabled' : ''} />
           <input type="text" class="input wheel-text-inp" value="${Core.escapeHtml(it.text)}" data-w-text="${it.id}" ${isSpinning ? 'disabled' : ''} />
           <div class="wheel-weight-wrap" style="display:${state.advWeights ? 'flex' : 'none'};">
-            <input type="number" class="input wheel-weight-inp" min="0.01" max="9999" step="0.5" value="${it.weight}" data-w-weight="${it.id}" title="${Core.t('Waga / szansa', 'Weight / chance')}" ${isSpinning ? 'disabled' : ''} />
+            <input type="number" class="input wheel-weight-inp" min="0.01" max="9999" step="0.5" value="${it.weight}" data-w-weight="${it.id}" aria-label="${Core.t('Waga', 'Weight')}" ${isSpinning ? 'disabled' : ''} />
             <span class="wheel-pct-badge">${pct.toFixed(1)}%</span>
           </div>
           ${it.removed
@@ -1329,7 +1331,7 @@ document.addEventListener('DOMContentLoaded', () => {
           state.themeSync = false;
           chkThemeSync.checked = false;
           updateSeasonBadge();
-          Core.showToast(Core.t('Przełączono na własne kolory pól.', 'Switched to custom slice colors.'));
+          Core.showToast(Core.t('Włączono własne kolory pozycji.', 'Custom entry colors enabled.'));
         }
         persist();
         renderAllVisuals(true);
@@ -1391,16 +1393,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderHistory() {
     if (!state.history.length) {
-      historyListEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);">${Core.t('Brak historii losowań.', 'No spin history yet.')}</div>`;
+      historyListEl.innerHTML = `<div class="empty-state">${Core.t('Brak zapisanych wyników.', 'No results recorded yet.')}</div>`;
       return;
     }
     historyListEl.innerHTML = state.history.map((h) => `
       <div class="history-item">
-        <span style="display:inline-flex;align-items:center;gap:8px;">
-          <span style="width:10px;height:10px;border-radius:50%;background:${h.color};display:inline-block;flex-shrink:0;"></span>
-          <b>${Core.escapeHtml(h.text)}</b>
+        <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+          <span style="width:9px;height:9px;border-radius:50%;background:${h.color};display:inline-block;flex-shrink:0;"></span>
+          <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${Core.escapeHtml(h.text)}</b>
         </span>
-        <span style="font-size:0.75rem;color:var(--text-muted);">${Core.escapeHtml(h.time)}</span>
+        <span style="font-size:0.74rem;color:var(--text-muted);flex-shrink:0;">${Core.escapeHtml(h.time)}</span>
       </div>
     `).join('');
   }
@@ -1428,7 +1430,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isSpinning) return false;
     const text = String(rawText || '').trim();
     if (!text) {
-      Core.showToast(Core.t('Wklej najpierw kod lub listę pól.', 'Paste a code or list of options first.'));
+      Core.showToast(Core.t('Wklej kod konfiguracji lub listę pozycji.', 'Paste configuration code or an entry list.'));
       return false;
     }
 
@@ -1449,7 +1451,7 @@ document.addEventListener('DOMContentLoaded', () => {
           persist();
           renderItemsList();
           renderAllVisuals(true);
-          Core.showToast(Core.t(`Wczytano koło (${state.items.length} pól)!`, `Wheel loaded (${state.items.length} options)!`));
+          Core.showToast(Core.t(`Wczytano konfigurację (${state.items.length}).`, `Configuration loaded (${state.items.length}).`));
           return true;
         }
       } catch (e) {}
@@ -1493,7 +1495,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (!loaded.length) {
-      Core.showToast(Core.t('Nie znaleziono żadnych pól w podanym kodzie.', 'No options found in provided code.'));
+      Core.showToast(Core.t('Nie znaleziono pozycji w podanym tekście.', 'No valid entries found.'));
       return false;
     }
 
@@ -1502,7 +1504,7 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t(`Przywrócono koło (${loaded.length} pól)!`, `Wheel restored (${loaded.length} options)!`));
+    Core.showToast(Core.t(`Wczytano konfigurację (${loaded.length}).`, `Configuration loaded (${loaded.length}).`));
     return true;
   }
 
@@ -1561,6 +1563,14 @@ document.addEventListener('DOMContentLoaded', () => {
   btnSpin.addEventListener('click', spin);
   if (wheelCenterBtn) wheelCenterBtn.addEventListener('click', spin);
 
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (!section.classList.contains('active') || isSpinning) return;
+    if (e.target && e.target.closest('input, textarea, select, button, a, summary, [contenteditable]')) return;
+    e.preventDefault();
+    spin();
+  });
+
   btnShuffle.addEventListener('click', () => {
     if (isSpinning) return;
     clearPendingSpinJobs();
@@ -1571,7 +1581,7 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t('Przetasowano kolejność pól.', 'Shuffled options.'));
+    Core.showToast(Core.t('Przetasowano pozycje.', 'Entries shuffled.'));
   });
 
   btnRestore.addEventListener('click', () => {
@@ -1581,14 +1591,14 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t('Przywrócono wszystkie usunięte pola.', 'All removed options restored.'));
+    Core.showToast(Core.t('Przywrócono usunięte pozycje.', 'Removed entries restored.'));
   });
 
   btnImportPeople.addEventListener('click', () => {
     if (isSpinning) return;
     const people = Core.getPeople();
     if (!people.length) {
-      Core.showToast(Core.t('Lista osób jest pusta — dodaj najpierw imiona w „Losowanie osób”.', 'People list is empty — add names in "Name Picker" first.'));
+      Core.showToast(Core.t('Lista uczestników jest pusta.', 'Participant list is empty.'));
       return;
     }
     clearPendingSpinJobs();
@@ -1603,7 +1613,7 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t(`Załadowano ${people.length} os. na koło!`, `Loaded ${people.length} people onto the wheel!`));
+    Core.showToast(Core.t(`Zaimportowano uczestników: ${people.length}.`, `Imported participants: ${people.length}.`));
   });
 
   btnCopyWinner.addEventListener('click', () => {
@@ -1631,13 +1641,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const key = presetSelect.value;
     const pr = PRESETS[key];
     if (!pr) return;
-    state.items = pr.items.map((it, i) => ({
-      id: 'wi_' + Date.now() + '_' + i,
-      text: it.text,
-      color: it.color,
-      weight: it.weight || 1,
-      removed: false
-    }));
+    state.items = buildPresetItems(pr);
     if (pr.mode) state.mode = pr.mode;
     if (typeof pr.advWeights === 'boolean') state.advWeights = pr.advWeights;
     wheelStage.classList.remove('landed', 'rolling');
@@ -1646,7 +1650,7 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t(`Załadowano szablon: ${pr.pl}`, `Loaded template: ${pr.en}`));
+    Core.showToast(Core.t(`Zastosowano szablon: ${pr.pl}.`, `Applied template: ${pr.en}.`));
   });
 
   chkRemove.addEventListener('change', () => {
@@ -1709,7 +1713,7 @@ document.addEventListener('DOMContentLoaded', () => {
       persist();
       renderItemsList();
       renderAllVisuals(true);
-      Core.showToast(Core.t(`Dodano ${added} pól.`, `Added ${added} options.`));
+      Core.showToast(Core.t(`Dodano pozycji: ${added}.`, `Added entries: ${added}.`));
     }
   });
 
@@ -1721,7 +1725,7 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t('Wyczyszczono wszystkie pola.', 'Cleared all options.'));
+    Core.showToast(Core.t('Wyczyszczono listę pozycji.', 'Entries cleared.'));
   });
 
   btnRandomColors.addEventListener('click', () => {
@@ -1736,7 +1740,7 @@ document.addEventListener('DOMContentLoaded', () => {
     persist();
     renderItemsList();
     renderAllVisuals(true);
-    Core.showToast(Core.t('Wylosowano nowe kolory pól.', 'Randomized slice colors.'));
+    Core.showToast(Core.t('Zaktualizowano kolory pozycji.', 'Entry colors randomized.'));
   });
 
   // Eksport i import .txt / kod
@@ -1753,7 +1757,7 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    Core.showToast(Core.t('Pobrano plik kolo-fortuny-mecepy.txt!', 'Downloaded kolo-fortuny-mecepy.txt!'));
+    Core.showToast(Core.t('Zapisano plik konfiguracyjny.', 'Configuration file downloaded.'));
   });
 
   btnImportTxt.addEventListener('click', () => { if (!isSpinning) inpFileTxt.click(); });
@@ -1796,7 +1800,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, 650);
 
-  // Bezpieczne obserwowanie zmian motywu (odkładane na koniec losowania, jeśli trwa kręcenie)
+  // Bezpieczne obserwowanie zmian motywu (odkładane na koniec losowania)
   const themeObserver = new MutationObserver(() => {
     const nowKey = getActiveSeasonKey() + '|' + document.documentElement.style.getPropertyValue('--season-accent');
     if (nowKey !== lastThemeKey) {
@@ -1813,7 +1817,7 @@ document.addEventListener('DOMContentLoaded', () => {
     attributeFilter: ['data-season', 'data-season-fx', 'style']
   });
 
-  // Obsługa przełączania zakładek w lewym menu (zatrzymuje losowanie po wyjściu z Koła)
+  // Obsługa przełączania zakładek w lewym menu
   document.querySelectorAll('.tool-nav-btn[data-tool]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.dataset.tool === 'wheel') {
