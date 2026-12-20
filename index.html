@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 
   <!-- Krytyczne style strażnika skryptów (działają nawet bez JS i bez style.css) -->
   <style>
@@ -167,7 +167,7 @@
         <span class="mecepy-guard-badge">Blokada skryptów wykryta</span>
         <h2 class="mecepy-guard-title">Włącz JavaScript, aby korzystać z Narzędzi MECEPY</h2>
         <p class="mecepy-guard-text">
-          Twoja przeglądarka lub wtyczka całkowicie blokuje działanie skryptów. Ta strona <strong>nie zawiera reklam</strong>, ale wszystkie narzędzia (losowanie, drużyny, tablica wyników, podział rachunku, generator haseł, motywy, licencja i regulamin) działają lokalnie na skryptach.
+          Twoja przeglądarka lub wtyczka całkowicie blokuje działanie skryptów. Ta strona <strong>nie zawiera reklam</strong>, ale wszystkie narzędzia (koło fortuny, losowanie, drużyny, tablica wyników, podział rachunku, generator haseł, motywy, licencja i regulamin) działają lokalnie na skryptach.
         </p>
         <p class="mecepy-guard-text">
           Wyłącz bloker skryptów (lub dodaj <strong>mecepy.github.io</strong> do wyjątków), a następnie odśwież stronę.
@@ -210,6 +210,13 @@
               <span class="tool-nav-left">
                 <span class="tool-nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h2v4"/><path d="M14 10h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2"/></svg></span>
                 <span data-pl="Losowanie liczb" data-en="Number Picker">Losowanie liczb</span>
+              </span>
+            </button>
+
+            <button type="button" class="tool-nav-btn" data-tool="wheel">
+              <span class="tool-nav-left">
+                <span class="tool-nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.8 4.8M13.6 13.6l4.8 4.8M18.4 5.6l-4.8 4.8M10.4 13.6l-4.8 4.8"/></svg></span>
+                <span data-pl="Koło fortuny" data-en="Wheel of Fortune">Koło fortuny</span>
               </span>
             </button>
 
@@ -363,12 +370,178 @@
           </div>
         </section>
 
+        <!-- 1B. KOŁO FORTUNY (4 TRYBY LOSOWANIA + WAGI + SZABLONY + .TXT + MOTYWY) -->
+        <section id="tool-wheel" class="tool-section">
+          <div class="tool-head">
+            <div>
+              <h2 class="tool-title" data-pl="Koło fortuny" data-en="Wheel of Fortune">Koło fortuny</h2>
+              <p class="tool-desc" data-pl="Własne pola, kolory, szanse %, 4 style animacji (w tym skrzynka CS), szablony, zapis .txt oraz pełne motywy sezonowe." data-en="Custom slices, colors, odds %, 4 animation styles (including CS case), templates, .txt save, and seasonal themes.">Własne pola, kolory, szanse %, 4 style animacji (w tym skrzynka CS), szablony, zapis .txt oraz pełne motywy sezonowe.</p>
+            </div>
+
+            <!-- Zakładka stylów animacji losowania -->
+            <div class="seg-control" aria-label="Styl losowania">
+              <button type="button" class="seg-btn active" data-wheel-mode="wheel" data-pl="Koło" data-en="Wheel">Koło</button>
+              <button type="button" class="seg-btn" data-wheel-mode="cs" data-pl="Skrzynka CS" data-en="CS Case">Skrzynka CS</button>
+              <button type="button" class="seg-btn" data-wheel-mode="slot" data-pl="Bęben" data-en="Slot">Bęben</button>
+              <button type="button" class="seg-btn" data-wheel-mode="grid" data-pl="Siatka" data-en="Grid">Siatka</button>
+            </div>
+          </div>
+
+          <!-- SCENA LOSOWANIA -->
+          <div class="wheel-stage" id="wheelStage">
+            <canvas class="wheel-fx-canvas" id="wheelFxCanvas" aria-hidden="true"></canvas>
+            <span class="wheel-theme-badge" id="wheelThemeBadge"></span>
+
+            <!-- Tryb 1: Klasyczne Koło -->
+            <div class="wheel-canvas-wrap" id="wheelModeWheel">
+              <div class="wheel-pointer" id="wheelPointer" aria-hidden="true"></div>
+              <canvas id="wheelCanvas" width="360" height="360"></canvas>
+              <button type="button" class="wheel-center-btn" id="wheelCenterBtn" title="Zakręć">GO</button>
+            </div>
+
+            <!-- Tryb 2: Skrzynka CS -->
+            <div class="wheel-cs-viewport" id="wheelModeCs" style="display:none;">
+              <div class="wheel-cs-marker" aria-hidden="true"></div>
+              <div class="wheel-cs-track" id="wheelCsTrack"></div>
+            </div>
+
+            <!-- Tryb 3: Bęben (Slot) -->
+            <div class="wheel-slot-viewport" id="wheelModeSlot" style="display:none;">
+              <div class="wheel-slot-window" aria-hidden="true"></div>
+              <div class="wheel-slot-track" id="wheelSlotTrack"></div>
+            </div>
+
+            <!-- Tryb 4: Siatka Świetlna -->
+            <div class="wheel-grid-wrap" id="wheelModeGrid" style="display:none;">
+              <div class="wheel-grid-arena" id="wheelGridArena"></div>
+            </div>
+
+            <!-- Baner wyniku -->
+            <div class="wheel-result-banner" id="wheelResultBanner">
+              <span class="wheel-result-label" data-pl="Wylosowany wynik" data-en="Winning result">Wylosowany wynik</span>
+              <div class="wheel-result-value" id="wheelResultValue">—</div>
+              <div class="wheel-result-meta" id="wheelResultMeta"></div>
+              <button type="button" id="btnWheelCopyWinner" class="btn btn-secondary btn-sm" data-pl="Kopiuj wynik" data-en="Copy result">Kopiuj wynik</button>
+            </div>
+          </div>
+
+          <!-- GŁÓWNE AKCJE -->
+          <div class="btn-row">
+            <button type="button" id="btnWheelSpin" class="btn btn-primary" data-pl="Zakręć / Losuj" data-en="Spin / Draw">Zakręć / Losuj</button>
+            <button type="button" id="btnWheelShuffle" class="btn btn-secondary" data-pl="Przetasuj" data-en="Shuffle">Przetasuj</button>
+            <button type="button" id="btnWheelRestore" class="btn btn-secondary" style="display:none;" data-pl="Przywróć usunięte" data-en="Restore removed">Przywróć usunięte</button>
+            <button type="button" id="btnWheelImportPeople" class="btn btn-secondary" data-pl="Wczytaj listę osób" data-en="Load People list">Wczytaj listę osób</button>
+          </div>
+
+          <!-- SZABLONY UNIWERSALNE -->
+          <div class="sub-box">
+            <div class="panel-label" style="margin-bottom:4px;" data-pl="Gotowe szablony kół" data-en="Ready wheel templates">Gotowe szablony kół</div>
+            <div class="btn-row">
+              <select id="wheelPresetSelect" class="select" style="flex:1;min-width:210px;"></select>
+              <button type="button" id="btnWheelLoadPreset" class="btn btn-secondary" data-pl="Wczytaj szablon" data-en="Load template">Wczytaj szablon</button>
+            </div>
+          </div>
+
+          <!-- USTAWIENIA I OPCJE ZAAWANSOWANE -->
+          <div class="toggles-grid">
+            <label class="toggle-card">
+              <span class="toggle-text">
+                <span class="toggle-title" data-pl="Usuwaj wylosowane pola" data-en="Remove picked slices">Usuwaj wylosowane pola</span>
+                <span class="toggle-sub" data-pl="Wył. = powtarzają się / Wł. = znikają" data-en="Off = repeat / On = eliminate">Wył. = powtarzają się / Wł. = znikają</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="wheelRemovePicked" /><span class="slider"></span></span>
+            </label>
+
+            <label class="toggle-card">
+              <span class="toggle-text">
+                <span class="toggle-title" data-pl="Motyw ze strony głównej" data-en="Sync site theme">Motyw ze strony głównej</span>
+                <span class="toggle-sub" data-pl="Świąteczne, sylwestrowe i inne motywy" data-en="Christmas, New Year & seasonal palettes">Świąteczne, sylwestrowe i inne motywy</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="wheelThemeSync" checked /><span class="slider"></span></span>
+            </label>
+
+            <label class="toggle-card">
+              <span class="toggle-text">
+                <span class="toggle-title" data-pl="Dźwięki losowania" data-en="Spin sounds">Dźwięki losowania</span>
+                <span class="toggle-sub" data-pl="Klikanie pinów i fanfary wygranej" data-en="Pin ticks and win fanfare">Klikanie pinów i fanfary wygranej</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="wheelSound" checked /><span class="slider"></span></span>
+            </label>
+
+            <label class="toggle-card">
+              <span class="toggle-text">
+                <span class="toggle-title" data-pl="Zaawansowane: Szanse / wagi" data-en="Advanced: Odds / weights">Zaawansowane: Szanse / wagi</span>
+                <span class="toggle-sub" data-pl="Ustaw prawdopodobieństwo każdego pola" data-en="Customize chance for every slice">Ustaw prawdopodobieństwo każdego pola</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="wheelAdvWeights" /><span class="slider"></span></span>
+            </label>
+          </div>
+
+          <div id="wheelAdvOptions" style="display:none;flex-direction:column;gap:10px;">
+            <label class="toggle-card">
+              <span class="toggle-text">
+                <span class="toggle-title" data-pl="Szerokość wycinka wg szansy" data-en="Proportional slice widths">Szerokość wycinka wg szansy</span>
+                <span class="toggle-sub" data-pl="Wł. = większa szansa = szersze pole / Wył. = równe wycinki (ukryte szanse)" data-en="On = wider slice for higher odds / Off = equal visual slices">Wł. = większa szansa = szersze pole / Wył. = równe wycinki (ukryte szanse)</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="wheelPropSlices" checked /><span class="slider"></span></span>
+            </label>
+          </div>
+
+          <!-- EDYTOR PÓL I KOLORÓW -->
+          <div class="sub-box">
+            <div class="panel-label" style="margin-bottom:4px;">
+              <span><span data-pl="Pola i kolory koła" data-en="Wheel options & colors">Pola i kolory koła</span> (<span id="wheelItemsCount">0/0</span>)</span>
+              <div class="btn-row">
+                <button type="button" id="btnWheelToggleBulk" class="btn btn-secondary btn-sm" data-pl="Dodaj wiele naraz" data-en="Bulk add">Dodaj wiele naraz</button>
+                <button type="button" id="btnWheelRandomColors" class="btn btn-secondary btn-sm" data-pl="Losuj kolory" data-en="Random colors">Losuj kolory</button>
+                <button type="button" id="btnWheelClearItems" class="btn btn-danger btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <input id="wheelNewColor" type="color" class="wheel-color-inp" value="#ef4444" title="Kolor nowego pola" />
+              <input id="wheelNewText" type="text" class="input" style="flex:1;min-width:160px;" data-ph-pl="Nazwa nowego pola (np. Pizza, Krzysiek, +100 pkt)..." data-ph-en="New option name..." placeholder="Nazwa nowego pola (np. Pizza, Krzysiek, +100 pkt)..." />
+              <input id="wheelNewWeight" type="number" class="input" min="0.01" max="9999" step="0.5" value="1" style="display:none;width:82px;text-align:center;" title="Waga / szansa" />
+              <button type="button" id="btnWheelAddItem" class="btn btn-primary" data-pl="+ Dodaj" data-en="+ Add">+ Dodaj</button>
+            </div>
+
+            <div id="wheelBulkBox" style="display:none;flex-direction:column;gap:8px;">
+              <textarea id="wheelBulkText" class="textarea" data-ph-pl="Wpisz opcje oddzielone nową linią lub przecinkiem..." data-ph-en="Enter options separated by new lines or commas..." placeholder="Wpisz opcje oddzielone nową linią lub przecinkiem..."></textarea>
+              <button type="button" id="btnWheelBulkAdd" class="btn btn-secondary btn-sm" style="align-self:flex-start;" data-pl="Dodaj wszystkie" data-en="Add all">Dodaj wszystkie</button>
+            </div>
+
+            <div class="wheel-items-list" id="wheelItemsList"></div>
+          </div>
+
+          <!-- ZAPIS / PRZYWRACANIE (.TXT ORAZ KOD TEKSTOWY) -->
+          <div class="sub-box">
+            <div class="panel-label" style="margin-bottom:4px;" data-pl="Zapisz lub przywróć koło (.txt / kod)" data-en="Save or restore wheel (.txt / code)">Zapisz lub przywróć koło (.txt / kod)</div>
+            <div class="btn-row">
+              <button type="button" id="btnWheelExportTxt" class="btn btn-secondary btn-sm" data-pl="Pobierz plik .txt" data-en="Download .txt">Pobierz plik .txt</button>
+              <button type="button" id="btnWheelImportTxt" class="btn btn-secondary btn-sm" data-pl="Wczytaj plik .txt" data-en="Upload .txt">Wczytaj plik .txt</button>
+              <button type="button" id="btnWheelCopyCode" class="btn btn-secondary btn-sm" data-pl="Kopiuj kod koła" data-en="Copy wheel code">Kopiuj kod koła</button>
+              <input id="wheelFileInput" type="file" accept=".txt,.json,text/plain" style="display:none;" />
+            </div>
+            <textarea id="wheelCodeArea" class="textarea" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.8rem;" data-ph-pl="Wklej tutaj skopiowany kod koła fortuny (lub zwykłą listę pól linia po linii) i kliknij „Wczytaj z pola tekstowego”..." data-ph-en="Paste your wheel code here (or a simple line-by-line list) and click 'Apply code'..." placeholder="Wklej tutaj skopiowany kod koła fortuny (lub zwykłą listę pól linia po linii) i kliknij „Wczytaj z pola tekstowego”..."></textarea>
+            <button type="button" id="btnWheelApplyCode" class="btn btn-primary btn-sm" style="align-self:flex-start;" data-pl="Wczytaj z pola tekstowego" data-en="Apply code">Wczytaj z pola tekstowego</button>
+          </div>
+
+          <!-- HISTORIA LOSOWAŃ KOŁA -->
+          <div class="sub-box">
+            <div class="panel-label" style="margin-bottom:4px;">
+              <span data-pl="Historia losowań koła" data-en="Wheel spin history">Historia losowań koła</span>
+              <button type="button" id="btnWheelClearHistory" class="btn btn-secondary btn-sm" data-pl="Wyczyść" data-en="Clear">Wyczyść</button>
+            </div>
+            <div class="history-list" id="wheelHistory"></div>
+          </div>
+        </section>
+
         <!-- 2. LOSOWANIE OSÓB -->
         <section id="tool-people" class="tool-section">
           <div class="tool-head">
             <div>
               <h2 class="tool-title" data-pl="Losowanie osób i nicków" data-en="Name & Nick Picker">Losowanie osób i nicków</h2>
-              <p class="tool-desc" data-pl="Wspólna lista osób działa też w drużynach, tablicy wyników i podziale rachunku." data-en="Shared people list also works in Teams, Scoreboard, and Bill Splitter.">Wspólna lista osób działa też w drużynach, tablicy wyników i podziale rachunku.</p>
+              <p class="tool-desc" data-pl="Wspólna lista osób działa też w kole fortuny, drużynach, tablicy wyników i podziale rachunku." data-en="Shared people list also works in Wheel, Teams, Scoreboard, and Bill Splitter.">Wspólna lista osób działa też w kole fortuny, drużynach, tablicy wyników i podziale rachunku.</p>
             </div>
             <div class="btn-row">
               <button type="button" id="btnImportKarcianka" class="btn btn-secondary btn-sm" data-pl="Wczytaj z Karcianki" data-en="Import from Card Game">Wczytaj z Karcianki</button>
@@ -893,6 +1066,7 @@
   <script src="playlisty-config.js" defer onerror="window.__mecepyScriptErr('playlisty-config.js')"></script>
   <script src="core.js" defer onerror="window.__mecepyScriptErr('core.js')"></script>
   <script src="narzedzia-imprezowe.js" defer onerror="window.__mecepyScriptErr('narzedzia-imprezowe.js')"></script>
+  <script src="kolo-fortuny.js" defer onerror="window.__mecepyScriptErr('kolo-fortuny.js')"></script>
   <script src="narzedzia-dodatkowe.js" defer onerror="window.__mecepyScriptErr('narzedzia-dodatkowe.js')"></script>
   <script src="/motywy.js" defer onerror="window.__mecepyScriptErr('motywy.js')"></script>
   <script src="/licencja.js?v=2" defer onerror="window.__mecepyScriptErr('licencja.js')"></script>
