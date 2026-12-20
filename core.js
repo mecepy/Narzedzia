@@ -3,10 +3,19 @@
   const KARCIANKA_KEY = 'karcianka_players';
   const LANG_KEY = 'mecepy_lang';
 
-  let currentLang = localStorage.getItem(LANG_KEY) || 'pl';
+  let currentLang = safeGetItem(LANG_KEY) || 'pl';
+  let activeToolId = 'numbers';
   const langListeners = [];
   const peopleListeners = [];
   let toastTimer = null;
+
+  function safeGetItem(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function safeSetItem(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
 
   function t(pl, en) {
     return currentLang === 'en' ? en : pl;
@@ -28,12 +37,14 @@
       el = document.createElement('div');
       el.id = 'toast';
       el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
   }
 
   async function copyText(text) {
@@ -41,24 +52,28 @@
     if (!clean) return;
     try {
       await navigator.clipboard.writeText(clean);
-      showToast(t('Skopiowano tekst do schowka.', 'Copied text to clipboard.'));
+      showToast(t('Skopiowano do schowka.', 'Copied to clipboard.'));
     } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = clean;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(t('Skopiowano tekst do schowka.', 'Copied text to clipboard.'));
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = clean;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(t('Skopiowano do schowka.', 'Copied to clipboard.'));
+      } catch (err) {
+        showToast(t('Nie udało się skopiować.', 'Copy failed.'));
+      }
     }
   }
 
   // === WSPÓLNA BAZA OSÓB ===
   function loadPeople() {
     try {
-      const raw = JSON.parse(localStorage.getItem(PEOPLE_KEY) || '[]');
+      const raw = JSON.parse(safeGetItem(PEOPLE_KEY) || '[]');
       if (Array.isArray(raw)) return raw;
     } catch (e) {}
     return [];
@@ -66,16 +81,30 @@
 
   let people = loadPeople();
 
+  function updatePeopleBadge() {
+    const badge = document.getElementById('navPeopleBadge');
+    if (!badge) return;
+    if (people.length > 0) {
+      badge.textContent = String(people.length);
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
   function savePeople() {
-    localStorage.setItem(PEOPLE_KEY, JSON.stringify(people));
-    peopleListeners.forEach((cb) => cb(people));
+    safeSetItem(PEOPLE_KEY, JSON.stringify(people));
+    updatePeopleBadge();
+    peopleListeners.forEach((cb) => {
+      try { cb(people); } catch (e) {}
+    });
   }
 
   function addPerson({ name, tag = '', note = '' }) {
     const cleanName = String(name || '').trim();
     if (!cleanName) return false;
     if (people.some((p) => p.name.toLowerCase() === cleanName.toLowerCase())) {
-      showToast(t('Taka osoba jest już na liście.', 'This person is already on the list.'));
+      showToast(t('Ta osoba znajduje się już na liście.', 'This person is already on the list.'));
       return false;
     }
     people.push({
@@ -100,9 +129,9 @@
 
   function importFromKarcianka() {
     try {
-      const raw = JSON.parse(localStorage.getItem(KARCIANKA_KEY) || '[]');
+      const raw = JSON.parse(safeGetItem(KARCIANKA_KEY) || '[]');
       if (!Array.isArray(raw) || raw.length === 0) {
-        showToast(t('Brak zapisanych graczy w Karciance.', 'No saved players found in Card Game.'));
+        showToast(t('Brak zapisanych graczy w Karciance.', 'No saved players in Card Game.'));
         return 0;
       }
       let added = 0;
@@ -120,30 +149,44 @@
       });
       if (added > 0) {
         savePeople();
-        showToast(t(`Wczytano ${added} os. z Karcianki.`, `Imported ${added} player(s) from Card Game.`));
+        showToast(t(`Zaimportowano uczestników: ${added}.`, `Imported participants: ${added}.`));
       } else {
-        showToast(t('Wszyscy gracze z Karcianki są już na liście.', 'All Card Game players are already on the list.'));
+        showToast(t('Wszyscy gracze z Karcianki są już na liście.', 'All Card Game players are already listed.'));
       }
       return added;
     } catch (e) {
-      showToast(t('Nie udało się odczytać listy z Karcianki.', 'Could not read Card Game list.'));
+      showToast(t('Nie udało się odczytać listy z Karcianki.', 'Failed to read Card Game list.'));
       return 0;
     }
   }
 
   function exportToKarcianka() {
     if (people.length === 0) {
-      showToast(t('Lista osób jest pusta.', 'People list is empty.'));
+      showToast(t('Lista uczestników jest pusta.', 'Participant list is empty.'));
       return;
     }
-    localStorage.setItem(KARCIANKA_KEY, JSON.stringify(people.map((p) => p.name)));
-    showToast(t('Zapisano listę osób do Karcianki.', 'Saved people list to Card Game.'));
+    safeSetItem(KARCIANKA_KEY, JSON.stringify(people.map((p) => p.name)));
+    showToast(t('Zapisano uczestników do Karcianki.', 'Participants saved to Card Game.'));
+  }
+
+  // === TYTUŁ STRONY ===
+  function updateDocumentTitle() {
+    const activeSec = document.getElementById('tool-' + activeToolId);
+    const titleEl = activeSec ? activeSec.querySelector('.tool-title') : null;
+    const toolName = titleEl ? titleEl.textContent.trim() : '';
+    const brand = document.documentElement.getAttribute('data-season') === 'urodziny-wojciecha'
+      ? 'WOJCIECH'
+      : 'MECEPY';
+    const sectionLabel = t('Narzędzia', 'Tools');
+    document.title = toolName
+      ? `${toolName} — ${sectionLabel} | ${brand}`
+      : `${sectionLabel} — ${brand}`;
   }
 
   // === JĘZYK (PL / EN) ===
   function applyLanguage(lang) {
     currentLang = lang === 'en' ? 'en' : 'pl';
-    localStorage.setItem(LANG_KEY, currentLang);
+    safeSetItem(LANG_KEY, currentLang);
     document.documentElement.lang = currentLang;
 
     document.querySelectorAll('[data-pl][data-en]').forEach((el) => {
@@ -155,25 +198,40 @@
     });
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      const isAct = btn.dataset.lang === currentLang;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
     });
 
-    langListeners.forEach((cb) => cb(currentLang));
+    updateDocumentTitle();
+
+    langListeners.forEach((cb) => {
+      try { cb(currentLang); } catch (e) {}
+    });
   }
 
   // === NAWIGACJA MIĘDZY NARZĘDZIAMI ===
-  function switchTool(toolId, scrollOnMobile = false) {
+  function switchTool(toolId, scrollOnMobile = false, pushHash = true) {
     const targetSection = document.getElementById('tool-' + toolId);
     if (!targetSection) return;
+
+    activeToolId = toolId;
 
     document.querySelectorAll('.tool-section').forEach((sec) => {
       sec.classList.toggle('active', sec.id === 'tool-' + toolId);
     });
     document.querySelectorAll('.tool-nav-btn[data-tool]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tool === toolId);
+      const isAct = btn.dataset.tool === toolId;
+      btn.classList.toggle('active', isAct);
+      if (isAct) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
     });
 
-    history.replaceState(null, '', '#' + toolId);
+    if (pushHash && location.hash !== '#' + toolId) {
+      history.replaceState(null, '', '#' + toolId);
+    }
+
+    updateDocumentTitle();
 
     if (scrollOnMobile && window.innerWidth <= 920) {
       const ws = document.getElementById('workspacePanel');
@@ -189,6 +247,7 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = 0, height = 0, stars = [];
     let mx = 0, my = 0, tx = 0, ty = 0;
+    let rafId = null;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -218,6 +277,7 @@
     });
 
     function draw() {
+      rafId = null;
       ctx.clearRect(0, 0, width, height);
       mx += (tx - mx) * 0.04;
       my += (ty - my) * 0.04;
@@ -237,14 +297,27 @@
         ctx.arc(s.x - mx * s.depth, s.y - my * s.depth, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (!reduced) requestAnimationFrame(draw);
+      if (!reduced && !document.hidden) {
+        rafId = requestAnimationFrame(draw);
+      }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (!reduced && rafId === null) {
+        rafId = requestAnimationFrame(draw);
+      }
+    });
 
     resize();
     draw();
   }
 
-  // Udostępnienie API dla modułów narzędzi
+  // Publiczne API dla modułów
   window.MecepyCore = {
     t,
     getLang: () => currentLang,
@@ -264,6 +337,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initSpace();
+    updatePeopleBadge();
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
@@ -273,9 +347,18 @@
       btn.addEventListener('click', () => switchTool(btn.dataset.tool, true));
     });
 
+    window.addEventListener('hashchange', () => {
+      const hashTool = location.hash.replace('#', '');
+      if (hashTool && document.getElementById('tool-' + hashTool)) {
+        switchTool(hashTool, false, false);
+      }
+    });
+
     const hashTool = location.hash.replace('#', '');
     if (hashTool && document.getElementById('tool-' + hashTool)) {
-      switchTool(hashTool, false);
+      switchTool(hashTool, false, false);
+    } else {
+      switchTool('numbers', false, false);
     }
 
     applyLanguage(currentLang);
