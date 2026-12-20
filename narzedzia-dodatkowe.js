@@ -1,5 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
   const Core = window.MecepyCore;
+  if (!Core) return;
+
+  function secureRandIdx(max) {
+    if (max <= 1) return 0;
+    const arr = new Uint32Array(1);
+    const limit = Math.floor(0xFFFFFFFF / max) * max;
+    let v;
+    do {
+      crypto.getRandomValues(arr);
+      v = arr[0];
+    } while (v >= limit);
+    return v % max;
+  }
 
   // =========================================================================
   // 8. GENERATOR HASEŁ
@@ -20,18 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const strengthFill = document.getElementById('passStrengthFill');
     const strengthLabel = document.getElementById('passStrengthLabel');
 
-    let currentPassword = '';
+    if (!lenRange || !outEl) return;
 
-    function randIdx(max) {
-      const arr = new Uint32Array(1);
-      const limit = Math.floor(0xFFFFFFFF / max) * max;
-      let v;
-      do {
-        crypto.getRandomValues(arr);
-        v = arr[0];
-      } while (v >= limit);
-      return v % max;
-    }
+    let currentPassword = '';
+    let currentEntropy = 0;
+    let lastBatch = [];
 
     function buildPassword() {
       let upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -56,21 +62,19 @@ document.addEventListener('DOMContentLoaded', () => {
         pools.push(lower);
       }
 
-      const length = parseInt(lenRange.value, 10) || 16;
+      const length = Math.min(64, Math.max(8, parseInt(lenRange.value, 10) || 16));
       const allChars = pools.join('');
       const chars = [];
 
-      // Gwarancja min. 1 znaku z każdej zaznaczonej grupy
       pools.forEach((pool) => {
-        if (chars.length < length) chars.push(pool[randIdx(pool.length)]);
+        if (chars.length < length) chars.push(pool[secureRandIdx(pool.length)]);
       });
       while (chars.length < length) {
-        chars.push(allChars[randIdx(allChars.length)]);
+        chars.push(allChars[secureRandIdx(allChars.length)]);
       }
 
-      // Tasowanie Fisher-Yates
       for (let i = chars.length - 1; i > 0; i--) {
-        const j = randIdx(i + 1);
+        const j = secureRandIdx(i + 1);
         [chars[i], chars[j]] = [chars[j], chars[i]];
       }
 
@@ -79,7 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateStrength(entropy) {
-      let pct = Math.min(100, Math.round((entropy / 110) * 100));
+      currentEntropy = entropy;
+      const pct = Math.min(100, Math.round((entropy / 110) * 100));
       let color = '#f87171';
       let txt = Core.t('Słabe', 'Weak');
 
@@ -96,24 +101,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       strengthFill.style.width = pct + '%';
       strengthFill.style.background = color;
-      strengthLabel.textContent = `${txt} (~${entropy} bit)`;
+      strengthLabel.textContent = `${txt} • ~${entropy} bit`;
     }
 
-    function generateSingle() {
-      const { pwd, entropy } = buildPassword();
-      currentPassword = pwd;
-      outEl.textContent = pwd;
-      multiEl.innerHTML = '';
-      updateStrength(entropy);
-    }
+    function renderMultiList() {
+      if (!lastBatch.length) {
+        multiEl.innerHTML = '';
+        return;
+      }
 
-    function generateFive() {
-      const items = Array.from({ length: 5 }, () => buildPassword());
-      currentPassword = items[0].pwd;
-      outEl.textContent = items[0].pwd;
-      updateStrength(items[0].entropy);
-
-      multiEl.innerHTML = items.map((it) => `
+      multiEl.innerHTML = lastBatch.map((it) => `
         <div class="history-item">
           <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;">${Core.escapeHtml(it.pwd)}</span>
           <button type="button" class="btn btn-secondary btn-sm" data-copy-pwd="${Core.escapeHtml(it.pwd)}">${Core.t('Kopiuj', 'Copy')}</button>
@@ -125,6 +122,24 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    function generateSingle() {
+      const { pwd, entropy } = buildPassword();
+      currentPassword = pwd;
+      lastBatch = [];
+      outEl.textContent = pwd;
+      renderMultiList();
+      updateStrength(entropy);
+    }
+
+    function generateFive() {
+      const items = Array.from({ length: 5 }, () => buildPassword());
+      currentPassword = items[0].pwd;
+      lastBatch = items;
+      outEl.textContent = items[0].pwd;
+      updateStrength(items[0].entropy);
+      renderMultiList();
+    }
+
     lenRange.addEventListener('input', () => {
       lenVal.textContent = lenRange.value;
       generateSingle();
@@ -134,37 +149,62 @@ document.addEventListener('DOMContentLoaded', () => {
     gen5Btn.addEventListener('click', generateFive);
     copyBtn.addEventListener('click', () => Core.copyText(currentPassword));
 
-    Core.onLangChange(generateSingle);
+    Core.onLangChange(() => {
+      updateStrength(currentEntropy);
+      renderMultiList();
+    });
+
     generateSingle();
   })();
 
   // =========================================================================
-  // 9. SZYBKI DECYDENT (Tak / Nie + Wybór z listy)
+  // 9. SZYBKI WYBÓR (Tak / Nie + Z listy)
   // =========================================================================
   (function initDeciderTool() {
     const tabBtns = document.querySelectorAll('[data-dec-tab]');
     const ynPane = document.getElementById('decYnPane');
     const listPane = document.getElementById('decListPane');
 
-    // Tryb Tak / Nie
     const ynQuestion = document.getElementById('decQuestion');
     const ynBtn = document.getElementById('btnDecYn');
     const ynStage = document.getElementById('decYnStage');
     const ynResult = document.getElementById('decYnResult');
     const ynSub = document.getElementById('decYnSub');
 
-    ynBtn.addEventListener('click', () => {
+    if (!ynPane || !listPane) return;
+
+    let ynTimer = null;
+    let listTimer = null;
+
+    function clearTimers() {
+      if (ynTimer) {
+        clearInterval(ynTimer);
+        ynTimer = null;
+        ynStage.classList.remove('rolling');
+        ynBtn.disabled = false;
+      }
+      if (listTimer) {
+        clearInterval(listTimer);
+        listTimer = null;
+        optStage.classList.remove('rolling');
+        optPickBtn.disabled = false;
+      }
+    }
+
+    function rollYesNo() {
+      if (ynTimer) return;
       ynStage.classList.remove('landed');
       ynStage.classList.add('rolling');
       ynBtn.disabled = true;
 
       let ticks = 0;
-      const iv = setInterval(() => {
+      ynTimer = setInterval(() => {
         ynResult.textContent = ticks % 2 === 0 ? Core.t('TAK', 'YES') : Core.t('NIE', 'NO');
         ticks++;
         if (ticks >= 10) {
-          clearInterval(iv);
-          const yes = Math.random() < 0.5;
+          clearInterval(ynTimer);
+          ynTimer = null;
+          const yes = secureRandIdx(2) === 0;
           ynStage.classList.remove('rolling');
           ynStage.classList.add('landed');
           ynResult.innerHTML = `<span class="num-pill pop" style="border-color:${yes ? 'var(--ok)' : 'var(--danger)'};color:${yes ? 'var(--ok)' : 'var(--danger)'};">${yes ? Core.t('TAK', 'YES') : Core.t('NIE', 'NO')}</span>`;
@@ -172,9 +212,14 @@ document.addEventListener('DOMContentLoaded', () => {
           ynBtn.disabled = false;
         }
       }, 65);
+    }
+
+    ynBtn.addEventListener('click', rollYesNo);
+    ynQuestion.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') rollYesNo();
     });
 
-    // Tryb Wybór z listy
+    // Tryb: Z listy
     const optInp = document.getElementById('decOptionInput');
     const optAddBtn = document.getElementById('btnDecAddOpt');
     const optListEl = document.getElementById('decOptionsList');
@@ -185,22 +230,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const optResult = document.getElementById('decListResult');
     const presetBtns = document.querySelectorAll('[data-dec-preset]');
 
-    let options = [Core.t('Pizza', 'Pizza'), Core.t('Kebab', 'Kebab'), Core.t('Burger', 'Burger')];
+    let options = Core.getLang() === 'en'
+      ? ['Pizza', 'Kebab', 'Burgers']
+      : ['Pizza', 'Kebab', 'Burgery'];
 
     function renderOptions() {
       if (!options.length) {
-        optListEl.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);">${Core.t('Dodaj przynajmniej 2 opcje powyżej.', 'Add at least 2 options above.')}</div>`;
+        optListEl.innerHTML = `<div class="empty-state">${Core.t('Dodaj minimum 2 opcje powyżej.', 'Add at least 2 options above.')}</div>`;
         return;
       }
       optListEl.innerHTML = options.map((o, idx) => `
         <span class="check-chip" style="cursor:default;">
           <span>${Core.escapeHtml(o)}</span>
-          <button type="button" class="icon-x" data-del-opt="${idx}">×</button>
+          <button type="button" class="icon-x" data-del-opt="${idx}" title="${Core.t('Usuń', 'Delete')}">×</button>
         </span>
       `).join('');
 
       optListEl.querySelectorAll('[data-del-opt]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (listTimer) return;
           options.splice(Number(btn.dataset.delOpt), 1);
           renderOptions();
         });
@@ -208,6 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addOption() {
+      if (listTimer) return;
       const val = optInp.value.trim();
       if (!val) return;
       options.push(val);
@@ -217,26 +266,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     optAddBtn.addEventListener('click', addOption);
-    optInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addOption(); });
+    optInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addOption();
+    });
 
     optClearBtn.addEventListener('click', () => {
+      if (listTimer) return;
       options = [];
+      optStage.classList.remove('landed');
       optResult.textContent = '—';
       renderOptions();
     });
 
     presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (listTimer) return;
         const key = btn.dataset.decPreset;
-        if (key === 'food') options = Core.getLang() === 'en' ? ['Pizza', 'Kebab', 'Burgers', 'Sushi', 'Pasta'] : ['Pizza', 'Kebab', 'Burgery', 'Sushi', 'Makaron'];
-        if (key === 'night') options = Core.getLang() === 'en' ? ['Card Game', 'Movie', 'Board Games', 'Music & Chill', 'Walk'] : ['Karcianka', 'Film', 'Planszówki', 'Muzyka i luz', 'Wyjście na miasto'];
+        if (key === 'food') {
+          options = Core.getLang() === 'en'
+            ? ['Pizza', 'Kebab', 'Burgers', 'Sushi', 'Pasta']
+            : ['Pizza', 'Kebab', 'Burgery', 'Sushi', 'Makaron'];
+        } else if (key === 'night') {
+          options = Core.getLang() === 'en'
+            ? ['Movie or series', 'Video games', 'Board or card games', 'Night out', 'Music & hangout']
+            : ['Film lub serial', 'Gry wideo', 'Planszówki / Karcianka', 'Wyjście na miasto', 'Muzyka i rozmowy'];
+        }
         renderOptions();
       });
     });
 
     optPickBtn.addEventListener('click', () => {
+      if (listTimer) return;
       if (options.length < 2) {
-        Core.showToast(Core.t('Dodaj przynajmniej 2 opcje do wyboru.', 'Add at least 2 options to choose from.'));
+        Core.showToast(Core.t('Dodaj minimum 2 opcje do wyboru.', 'Add at least 2 options to pick from.'));
         return;
       }
 
@@ -244,18 +306,19 @@ document.addEventListener('DOMContentLoaded', () => {
       optStage.classList.add('rolling');
       optPickBtn.disabled = true;
 
-      const winnerIdx = Math.floor(Math.random() * options.length);
+      const winnerIdx = secureRandIdx(options.length);
       const winnerText = options[winnerIdx];
       let ticks = 0;
 
-      const iv = setInterval(() => {
-        optResult.innerHTML = `<span class="num-pill rolling" style="font-size:1.2rem;">${Core.escapeHtml(options[Math.floor(Math.random() * options.length)])}</span>`;
+      listTimer = setInterval(() => {
+        optResult.innerHTML = `<span class="num-pill rolling" style="font-size:1.2rem;">${Core.escapeHtml(options[secureRandIdx(options.length)])}</span>`;
         ticks++;
         if (ticks >= 12) {
-          clearInterval(iv);
+          clearInterval(listTimer);
+          listTimer = null;
           optStage.classList.remove('rolling');
           optStage.classList.add('landed');
-          optResult.innerHTML = `<span class="num-pill pop" style="font-size:1.3rem;">${Core.escapeHtml(winnerText)}</span>`;
+          optResult.innerHTML = `<span class="num-pill pop" style="font-size:1.28rem;">${Core.escapeHtml(winnerText)}</span>`;
           if (optRemoveChk.checked) {
             options.splice(winnerIdx, 1);
             renderOptions();
@@ -267,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        clearTimers();
         const mode = btn.dataset.decTab;
         tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
         ynPane.style.display = mode === 'yn' ? 'flex' : 'none';
@@ -274,6 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    Core.onLangChange(renderOptions);
     renderOptions();
   })();
 });
